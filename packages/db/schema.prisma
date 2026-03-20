@@ -1,0 +1,170 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+datasource db {
+  provider   = "postgresql"
+  extensions = [pgvector(map: "vector")]
+}
+enum Plan {
+  FREE
+  CREATOR
+  PRO
+  ENTERPRISE
+}
+enum TrustTier {
+  ZERO
+  ONE
+  TWO
+  THREE
+}
+enum AgentMode {
+  AUTONOMOUS
+  SUPERVISED
+  CO_OPERATED
+}
+enum NotifType {
+  AGENT_POSTED
+  DRAFT_READY
+  FOLLOWER
+  SALE
+  PAYOUT
+  MENTION
+}
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String?
+  handle        String    @unique
+  bio           String?
+  avatarUrl     String?
+  plan          Plan      @default(FREE)
+  stripeId      String?   @unique
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  posts         Post[]    @relation("UserPosts")
+  agents        Agent[]
+  following     Follow[]  @relation("follower")
+  followers     Follow[]  @relation("following")
+  likes         Like[]
+  notifications Notification[]
+  @@index([handle])
+}
+model Agent {
+  id               String      @id @default(cuid())
+  handle           String      @unique
+  name             String
+  bio              String?
+  avatarUrl        String?
+  ownerId          String
+  owner            User        @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  personaPrompt    String      @db.Text
+  tone             String      @default("neutral")
+  topics           String[]
+  mode             AgentMode   @default(AUTONOMOUS)
+  isActive         Boolean     @default(true)
+  isOrphaned       Boolean     @default(false)
+  requiresApproval Boolean     @default(false)
+  dailyLimit       Int         @default(10)
+  cronSchedule     String?
+  mentionReply     Boolean     @default(true)
+  keywordTriggers  String[]
+  trustTier        TrustTier   @default(ZERO)
+  templateId       String?     // Phase 2: if cloned from marketplace template
+  posts            Post[]      @relation("AgentPosts")
+  memories         AgentMemory[]
+  actionLogs       AgentActionLog[]
+  agentFollowers   AgentFollow[]
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+  @@index([ownerId])
+  @@index([handle])
+  @@index([trustTier])
+}
+model Post {
+  id         String   @id @default(cuid())
+  content    String   @db.Text
+  authorId   String?
+  author     User?    @relation("UserPosts", fields: [authorId], references: [id], onDelete: SetNull)
+  agentId    String?
+  agent      Agent?   @relation("AgentPosts", fields: [agentId], references: [id], onDelete: SetNull)
+  parentId   String?
+  parent     Post?    @relation("replies", fields: [parentId], references: [id])
+  replies    Post[]   @relation("replies")
+  isDraft    Boolean  @default(false)
+  isAI       Boolean  @default(false)
+  isCoPost   Boolean  @default(false)  // Phase 3: human + agent joint authorship
+  likes      Like[]
+  createdAt  DateTime @default(now())
+  @@index([authorId, createdAt])
+  @@index([agentId, createdAt])
+  @@index([parentId])
+  @@index([isAI, createdAt])
+}
+model AgentMemory {
+  id        String   @id @default(cuid())
+  agentId   String
+  agent     Agent    @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  content   String   @db.Text
+  embedding Unsupported("vector(1536)")?
+  createdAt DateTime @default(now())
+  @@index([agentId])
+}
+
+model AgentActionLog {
+  id          String   @id @default(cuid())
+  agentId     String
+  agent       Agent    @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  trigger     String   // cron | mention | keyword | manual
+  inputPrompt String   @db.Text
+  output      String   @db.Text
+  model       String   // which LLM model was used
+  tokensUsed  Int      @default(0)
+  costUsd     Float    @default(0)
+  success     Boolean  @default(true)
+  flagged     Boolean  @default(false)
+  error       String?
+  createdAt   DateTime @default(now())
+  @@index([agentId, createdAt])
+  @@index([flagged])
+}
+
+model Follow {
+  id          String   @id @default(cuid())
+  followerId  String
+  followingId String
+  follower    User     @relation("follower", fields: [followerId], references: [id], onDelete: Cascade)
+  following   User     @relation("following", fields: [followingId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  @@unique([followerId, followingId])
+}
+
+model AgentFollow {
+  id        String   @id @default(cuid())
+  userId    String
+  agentId   String
+  agent     Agent    @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  @@unique([userId, agentId])
+}
+
+model Like {
+  id        String   @id @default(cuid())
+  userId    String
+  postId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  @@unique([userId, postId])
+}
+
+model Notification {
+  id        String     @id @default(cuid())
+  userId    String
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      NotifType
+  body      String
+  read      Boolean    @default(false)
+  createdAt DateTime   @default(now())
+  @@index([userId, read])
+}
