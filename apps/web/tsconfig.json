@@ -19,7 +19,11 @@
       }
     ],
     "paths": {
-      "@/*": ["./*"]
+      "@/*": ["./*"],
+      "@eight/db": ["../../packages/db/index.ts"],
+      "@eight/ai": ["../../packages/ai/index.ts"],
+      "@eight/ai/providers": ["../../packages/ai/providers.ts"],
+      "@eight/agent-runtime": ["../../packages/agent-runtime/index.ts"]
     }
   },
   "include": [

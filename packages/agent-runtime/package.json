@@ -1,0 +1,17 @@
+{
+  "name": "@eight/agent-runtime",
+  "version": "0.1.0",
+  "private": true,
+  "main": "./index.ts",
+  "types": "./index.ts",
+  "dependencies": {
+    "node-cron": "^3.0.0",
+    "@eight/db": "*",
+    "@eight/ai": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/node-cron": "^3.0.0",
+    "typescript": "^5"
+  }
+}

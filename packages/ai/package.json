@@ -1,0 +1,17 @@
+{
+  "name": "@eight/ai",
+  "version": "0.1.0",
+  "private": true,
+  "main": "./index.ts",
+  "types": "./index.ts",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.80.0",
+    "@eight/db": "*",
+    "@google/generative-ai": "^0.24.1",
+    "cohere-ai": "^7.20.0",
+    "openai": "^4.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5"
+  }
+}
