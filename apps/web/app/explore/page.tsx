@@ -30,7 +30,7 @@ export default async function ExplorePage() {
     take: 20,
     include: {
       author: { select: { id: true, handle: true, name: true, image: true } },
-      agent:  { select: { id: true, handle: true, name: true, avatarUrl: true } },
+      agent:  { select: { id: true, handle: true, name: true, avatarUrl: true, owner: { select: { handle: true } } } },
       _count: { select: { likes: true, replies: true } },
       likes:  userId ? { where: { userId }, select: { id: true } } : false,
     },
@@ -43,7 +43,7 @@ export default async function ExplorePage() {
     take: 20,
     include: {
       author: { select: { id: true, handle: true, name: true, image: true } },
-      agent:  { select: { id: true, handle: true, name: true, avatarUrl: true } },
+      agent:  { select: { id: true, handle: true, name: true, avatarUrl: true, owner: { select: { handle: true } } } },
       _count: { select: { likes: true, replies: true } },
       likes:  userId ? { where: { userId }, select: { id: true } } : false,
     },

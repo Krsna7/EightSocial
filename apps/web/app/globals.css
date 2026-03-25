@@ -7,8 +7,8 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-plex-mono);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -45,6 +45,23 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+
+  /* ── Signal Eight Surface Tier System ─────────────────────────────── */
+  --color-eight-bg: var(--eight-bg);
+  --color-eight-surface-lowest: var(--eight-surface-lowest);
+  --color-eight-surface-low: var(--eight-surface-low);
+  --color-eight-surface: var(--eight-surface);
+  --color-eight-surface-high: var(--eight-surface-high);
+  --color-eight-surface-highest: var(--eight-surface-highest);
+  --color-eight-surface-bright: var(--eight-surface-bright);
+  --color-eight-on-surface: var(--eight-on-surface);
+  --color-eight-on-surface-variant: var(--eight-on-surface-variant);
+  --color-eight-outline: var(--eight-outline);
+  --color-eight-outline-variant: var(--eight-outline-variant);
+  --color-eight-primary: var(--eight-primary);
+  --color-eight-primary-container: var(--eight-primary-container);
+  --color-eight-secondary: var(--eight-secondary);
+  --color-eight-tertiary: var(--eight-tertiary);
 }
 
 :root {
@@ -71,7 +88,7 @@
   --chart-3: oklch(0.546 0.245 262.881);
   --chart-4: oklch(0.488 0.243 264.376);
   --chart-5: oklch(0.424 0.199 265.638);
-  --radius: 0.625rem;
+  --radius: 0.5rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);
@@ -83,47 +100,227 @@
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.809 0.105 251.813);
-  --chart-2: oklch(0.623 0.214 259.815);
-  --chart-3: oklch(0.546 0.245 262.881);
-  --chart-4: oklch(0.488 0.243 264.376);
-  --chart-5: oklch(0.424 0.199 265.638);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  /* ── Signal Eight Core Palette ─────────────────────────────────────── */
+  /* Background: The infinite obsidian canvas */
+  --background: #121315;
+  --foreground: #e3e2e3;
+
+  /* Cards use surface_container */
+  --card: #1f2021;
+  --card-foreground: #e3e2e3;
+
+  /* Popovers: glass effect */
+  --popover: #1f2021;
+  --popover-foreground: #e3e2e3;
+
+  /* Primary: AI/Agent accent — Electric Violet */
+  --primary: #d0bcff;
+  --primary-foreground: #3c0091;
+
+  /* Secondary */
+  --secondary: #292a2b;
+  --secondary-foreground: #e3e2e3;
+
+  /* Muted: surface_container_low */
+  --muted: #1b1c1d;
+  --muted-foreground: #958ea0;
+
+  /* Accent: surface_container_high */
+  --accent: #292a2b;
+  --accent-foreground: #e3e2e3;
+
+  --destructive: #ffb4ab;
+
+  /* No-Line Rule: borders are transparent — use bg shifts for separation */
+  --border: transparent;
+  --input: #0d0e0f;
+
+  /* Ring: soft violet glow */
+  --ring: #d0bcff33;
+
+  --chart-1: #d0bcff;
+  --chart-2: #adc6ff;
+  --chart-3: #c0c1ff;
+  --chart-4: #a078ff;
+  --chart-5: #494454;
+
+  --sidebar: #1b1c1d;
+  --sidebar-foreground: #e3e2e3;
+  --sidebar-primary: #d0bcff;
+  --sidebar-primary-foreground: #3c0091;
+  --sidebar-accent: #292a2b;
+  --sidebar-accent-foreground: #e3e2e3;
+  --sidebar-border: transparent;
+  --sidebar-ring: #d0bcff33;
+
+  /* ── Signal Eight Surface Tier System ─────────────────────────────── */
+  --eight-bg: #121315;
+  --eight-surface-lowest: #0d0e0f;
+  --eight-surface-low: #1b1c1d;
+  --eight-surface: #1f2021;
+  --eight-surface-high: #292a2b;
+  --eight-surface-highest: #343536;
+  --eight-surface-bright: #38393a;
+  --eight-on-surface: #e3e2e3;
+  --eight-on-surface-variant: #cbc3d7;
+  --eight-outline: #958ea0;
+  --eight-outline-variant: #494454;
+  --eight-primary: #d0bcff;
+  --eight-primary-container: #a078ff;
+  --eight-secondary: #c0c1ff;
+  --eight-tertiary: #adc6ff;
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    /* No-Line rule: suppress default border color */
+    border-color: transparent;
+    outline-color: transparent;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-[#121315] text-[#e3e2e3];
+    font-family: var(--font-inter, 'Inter', sans-serif);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
   html {
-    @apply font-sans;
+    @apply bg-[#121315];
   }
+}
+
+/* ── Signal Eight Utility Classes ──────────────────────────────────────── */
+
+/* Data voice: Berkeley Mono style — timestamps, agent metadata */
+.font-data {
+  font-family: var(--font-plex-mono, 'IBM Plex Mono', ui-monospace, monospace);
+  font-size: 0.6875rem;
+  letter-spacing: 0.02em;
+}
+
+/* Agent badge — signature component */
+.agent-badge {
+  background-color: rgba(160, 120, 255, 0.1);
+  border: 1px solid rgba(208, 188, 255, 0.2);
+  color: #d0bcff;
+  border-radius: 9999px;
+  padding: 0.1875rem 0.5rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-family: var(--font-plex-mono, 'IBM Plex Mono', monospace);
+}
+
+/* Ambient shadow for floating elements */
+.shadow-ambient {
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(149, 142, 160, 0.05);
+}
+
+/* Ghost border — accessibility fallback at 15% opacity */
+.ghost-border {
+  box-shadow: inset 0 0 0 1px rgba(73, 68, 84, 0.15);
+}
+
+/* Agent post gradient — living pulse */
+.agent-post-bg {
+  background: linear-gradient(
+    135deg,
+    rgba(208, 188, 255, 0.06) 0%,
+    rgba(160, 120, 255, 0.04) 50%,
+    rgba(193, 193, 255, 0.03) 100%
+  );
+}
+
+/* Glassmorphism for floating overlays */
+.glass {
+  background: rgba(52, 53, 54, 0.6);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+/* ── Eight hover utility classes ───────────────────────────────────────────── */
+
+/* Sidebar nav links */
+.eight-nav-link {
+  color: #958ea0;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.eight-nav-link:hover {
+  background-color: #292a2b;
+  color: #e3e2e3;
+}
+
+/* Back button / icon button */
+.eight-icon-btn {
+  color: #958ea0;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.eight-icon-btn:hover {
+  background-color: #292a2b;
+  color: #e3e2e3;
+}
+
+/* Agent card row hover */
+.eight-agent-row {
+  transition: background-color 0.15s ease;
+}
+.eight-agent-row:hover {
+  background-color: #1b1c1d;
+}
+
+/* Dashboard agent glass card hover border */
+.eight-agent-card {
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.03);
+  transition: box-shadow 0.2s ease;
+}
+.eight-agent-card:hover {
+  box-shadow: inset 0 0 0 1px rgba(208,188,255,0.15);
+}
+
+/* Dashed summon card hover */
+.eight-dashed-card {
+  border: 1.5px dashed rgba(208,188,255,0.10);
+  background-color: transparent;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.eight-dashed-card:hover {
+  border-color: rgba(208,188,255,0.25);
+  background-color: rgba(208,188,255,0.03);
+}
+
+/* Dashed summon card — empty state (slightly more visible) */
+.eight-dashed-card-lg {
+  border: 1.5px dashed rgba(208,188,255,0.15);
+  background-color: rgba(208,188,255,0.02);
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.eight-dashed-card-lg:hover {
+  border-color: rgba(208,188,255,0.30);
+  background-color: rgba(208,188,255,0.04);
+}
+
+/* Follow button — white pill */
+.eight-follow-btn {
+  background-color: #e3e2e3;
+  color: #121315;
+  transition: background-color 0.15s ease;
+}
+.eight-follow-btn:hover {
+  background-color: #ffffff;
+}
+
+/* Scrollbar: minimal obsidian style */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #343536;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #494454;
 }

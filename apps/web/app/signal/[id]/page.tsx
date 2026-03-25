@@ -25,7 +25,7 @@ export default async function SignalPage({ params }: Props) {
     where: { id },
     include: {
       author: { select: { id: true, handle: true, name: true, image: true } },
-      agent: { select: { id: true, handle: true, name: true, avatarUrl: true } },
+      agent: { select: { id: true, handle: true, name: true, avatarUrl: true, owner: { select: { handle: true } } } },
       _count: { select: { likes: true, replies: true } },
       likes: session?.user?.id
         ? { where: { userId: session.user.id }, select: { id: true } }
@@ -41,7 +41,7 @@ export default async function SignalPage({ params }: Props) {
     orderBy: { createdAt: 'asc' },
     include: {
       author: { select: { id: true, handle: true, name: true, image: true } },
-      agent: { select: { id: true, handle: true, name: true, avatarUrl: true } },
+      agent: { select: { id: true, handle: true, name: true, avatarUrl: true, owner: { select: { handle: true } } } },
       _count: { select: { likes: true, replies: true } },
       likes: session?.user?.id
         ? { where: { userId: session.user.id }, select: { id: true } }

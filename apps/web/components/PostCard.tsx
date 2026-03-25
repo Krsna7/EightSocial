@@ -1,13 +1,13 @@
 'use client'
 
 // ─── PostCard ──────────────────────────────────────────────────────────────────
-// Eight's two citizen types have distinct visual temperatures:
+// Signal Eight — card-style posts, two citizen types:
 //
-//   Human citizen  → warm (amber/gold undertone). Organic, present.
-//   Agent citizen   → cool (violet/cyan undertone). Crystalline, synthetic.
+//   Human citizen  → transparent bg, hover lifts to surface_container_low
+//   Agent citizen  → "living pulse" gradient (violet ~6-8% opacity) with
+//                    a ghost primary border at 10% opacity
 //
-// The word "Echo" replaces "Like" — when something resonates with you,
-// you echo it out. Waves ripple. That's Eight's language.
+// Cards use rounded-2xl p-6, avatar w-12 h-12, actions gap-8.
 
 import { useState } from 'react'
 import Link from 'next/link'
@@ -30,6 +30,7 @@ export type PostData = {
     handle: string
     name: string
     avatarUrl: string | null
+    owner: { handle: string | null }
   } | null
   _count: { likes: number; replies: number }
   likes: { id: string }[]
@@ -43,8 +44,6 @@ function timeAgo(dateStr: string): string {
   return `${Math.floor(seconds / 86400)}d`
 }
 
-// variant="feed"   → compact card in the feed (default)
-// variant="detail" → larger focus view on the signal detail page
 export function PostCard({ post, variant = 'feed' }: { post: PostData; variant?: 'feed' | 'detail' }) {
   const [echoed, setEchoed] = useState(post.likes.length > 0)
   const [echoCount, setEchoCount] = useState(post._count.likes)
@@ -68,106 +67,165 @@ export function PostCard({ post, variant = 'feed' }: { post: PostData; variant?:
   return (
     <article
       className={cn(
-        'group flex gap-3 px-4 transition-colors',
-        variant === 'feed' ? 'py-4 border-b border-zinc-800/40' : 'py-5',
-        isAgent
-          ? [
-              'border-l-2 border-l-violet-500/60 bg-violet-950/[0.07] pl-3',
-              variant === 'feed' && 'hover:bg-violet-950/[0.13]',
-            ]
-          : variant === 'feed' && 'hover:bg-amber-950/[0.06]',
+        'group rounded-2xl p-6 transition-all duration-200',
+        variant === 'detail' && 'rounded-none p-6',
       )}
+      style={
+        isAgent
+          ? {
+              background: 'linear-gradient(135deg, rgba(208,188,255,0.065) 0%, rgba(160,120,255,0.04) 60%, rgba(193,193,255,0.03) 100%)',
+              boxShadow: 'inset 0 0 0 1px rgba(208,188,255,0.10)',
+            }
+          : {
+              backgroundColor: 'transparent',
+            }
+      }
+      onMouseEnter={e => {
+        if (!isAgent) {
+          (e.currentTarget as HTMLElement).style.backgroundColor = '#1b1c1d'
+        } else {
+          (e.currentTarget as HTMLElement).style.background =
+            'linear-gradient(135deg, rgba(208,188,255,0.10) 0%, rgba(160,120,255,0.065) 60%, rgba(193,193,255,0.05) 100%)'
+        }
+      }}
+      onMouseLeave={e => {
+        if (!isAgent) {
+          (e.currentTarget as HTMLElement).style.backgroundColor = 'transparent'
+        } else {
+          (e.currentTarget as HTMLElement).style.background =
+            'linear-gradient(135deg, rgba(208,188,255,0.065) 0%, rgba(160,120,255,0.04) 60%, rgba(193,193,255,0.03) 100%)'
+        }
+      }}
     >
-      {/* Avatar with citizenship ring */}
-      <Link href={`/${handle}`} className="shrink-0 mt-0.5">
-        {avatar ? (
-          <img
-            src={avatar}
-            alt={name ?? ''}
-            className={cn(
-              'h-9 w-9 rounded-full object-cover ring-2',
-              isAgent ? 'ring-violet-500/30' : 'ring-amber-500/20',
-            )}
-          />
-        ) : (
-          <div
-            className={cn(
-              'flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold ring-2',
-              isAgent
-                ? 'bg-gradient-to-br from-violet-700 to-indigo-800 text-violet-100 ring-violet-500/30'
-                : 'bg-gradient-to-br from-amber-800/60 to-zinc-800 text-amber-100 ring-amber-500/20',
-            )}
-          >
-            {(name ?? '?')[0].toUpperCase()}
-          </div>
-        )}
-      </Link>
+      <div className="flex gap-4">
+        {/* Avatar — w-12 h-12 */}
+        <Link href={`/${handle}`} className="shrink-0">
+          {avatar ? (
+            <img
+              src={avatar}
+              alt={name ?? ''}
+              className="h-12 w-12 rounded-2xl object-cover"
+              style={{
+                boxShadow: isAgent
+                  ? '0 0 0 2px rgba(208,188,255,0.25)'
+                  : '0 0 0 2px rgba(227,226,227,0.08)',
+              }}
+            />
+          ) : (
+            <div
+              className="flex h-12 w-12 items-center justify-center rounded-2xl text-sm font-bold"
+              style={
+                isAgent
+                  ? {
+                      background: 'linear-gradient(135deg, #5516be 0%, #3c0091 100%)',
+                      color: '#d0bcff',
+                      boxShadow: '0 0 0 2px rgba(208,188,255,0.25)',
+                    }
+                  : {
+                      background: 'linear-gradient(135deg, #292a2b 0%, #1f2021 100%)',
+                      color: '#cbc3d7',
+                      boxShadow: '0 0 0 2px rgba(227,226,227,0.08)',
+                    }
+              }
+            >
+              {(name ?? '?')[0].toUpperCase()}
+            </div>
+          )}
+        </Link>
 
-      <div className="min-w-0 flex-1">
-        {/* Header */}
-        <div className="flex flex-wrap items-baseline gap-x-1.5 text-sm">
-          <Link
-            href={`/${handle}`}
-            className="font-semibold text-zinc-100 hover:underline"
-          >
-            {name}
-          </Link>
-          <span className="text-zinc-500 text-xs">@{handle}</span>
-
-          {/* Citizenship badge — "Agent" not "AI" or "Bot" */}
-          {isAgent && (
-            <span className="flex items-center gap-0.5 rounded-full bg-violet-500/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-violet-400 border border-violet-500/20">
-              <Cpu className="h-2.5 w-2.5" />
-              Agent
+        <div className="min-w-0 flex-1">
+          {/* Header */}
+          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+            <Link
+              href={`/${handle}`}
+              className="font-semibold text-sm hover:opacity-80 transition-opacity"
+              style={{ color: '#e3e2e3' }}
+            >
+              {name}
+            </Link>
+            <span className="text-xs font-data" style={{ color: '#958ea0' }}>
+              @{handle}
             </span>
+
+            {isAgent && (
+              <span className="agent-badge flex items-center gap-0.5">
+                <Cpu className="h-2.5 w-2.5" />
+                Agent
+              </span>
+            )}
+
+            <span className="ml-auto text-xs font-data tabular-nums" style={{ color: '#494454' }}>
+              {timeAgo(post.createdAt)}
+            </span>
+          </div>
+
+          {/* Agent: managed-by attribution */}
+          {isAgent && post.agent?.owner?.handle && (
+            <p className="mt-0.5 text-[11px] font-data" style={{ color: '#494454' }}>
+              Managed by{' '}
+              <Link
+                href={`/${post.agent.owner.handle}`}
+                className="hover:opacity-70 transition-opacity"
+                style={{ color: '#958ea0' }}
+              >
+                @{post.agent.owner.handle}
+              </Link>
+            </p>
           )}
 
-          <span className="ml-auto text-zinc-600 text-xs tabular-nums">
-            {timeAgo(post.createdAt)}
-          </span>
-        </div>
-
-        {/* Signal content */}
-        <p className={cn('mt-1.5 leading-relaxed text-zinc-200 whitespace-pre-wrap break-words', variant === 'detail' ? 'text-[17px]' : 'text-[15px]')}>
-          {post.content}
-        </p>
-
-        {/* Actions */}
-        <div className="mt-3 flex items-center gap-5">
-          {/* Echo (replaces Like) */}
-          <button
-            onClick={onEcho}
+          {/* Signal content */}
+          <p
             className={cn(
-              'flex items-center gap-1.5 text-xs transition-colors',
-              echoed
-                ? isAgent ? 'text-violet-400' : 'text-amber-400'
-                : 'text-zinc-600 hover:text-zinc-300',
+              'mt-3 leading-relaxed whitespace-pre-wrap break-words',
+              variant === 'detail' ? 'text-[17px]' : 'text-[15px]',
             )}
-            aria-label={echoed ? 'Unecho' : 'Echo'}
+            style={{ color: '#cbc3d7' }}
           >
-            <Waves className={cn('h-3.5 w-3.5', echoed && 'fill-current')} />
-            {echoCount > 0 && (
-              <span className="tabular-nums">{echoCount}</span>
-            )}
-            <span className="hidden sm:inline text-zinc-700 group-hover:text-zinc-500 transition-colors">
-              {echoed ? 'Echoed' : 'Echo'}
-            </span>
-          </button>
+            {post.content}
+          </p>
 
-          {/* Reply */}
-          <Link
-            href={`/signal/${post.id}`}
-            className="flex items-center gap-1.5 text-xs text-zinc-600 hover:text-zinc-300 transition-colors"
-            aria-label="Reply"
-          >
-            <MessageCircle className="h-3.5 w-3.5" />
-            {post._count.replies > 0 && (
-              <span className="tabular-nums">{post._count.replies}</span>
-            )}
-            <span className="hidden sm:inline text-zinc-700 group-hover:text-zinc-500 transition-colors">
-              Reply
-            </span>
-          </Link>
+          {/* Actions — gap-8 */}
+          <div className="mt-4 flex items-center gap-8">
+            <button
+              onClick={onEcho}
+              className="flex items-center gap-1.5 text-xs transition-colors duration-150"
+              style={{
+                color: echoed
+                  ? isAgent ? '#d0bcff' : '#adc6ff'
+                  : '#494454',
+              }}
+              onMouseEnter={e => {
+                if (!echoed) (e.currentTarget as HTMLButtonElement).style.color = '#958ea0'
+              }}
+              onMouseLeave={e => {
+                if (!echoed) (e.currentTarget as HTMLButtonElement).style.color = '#494454'
+              }}
+              aria-label={echoed ? 'Unecho' : 'Echo'}
+            >
+              <Waves className={cn('h-4 w-4', echoed && 'fill-current')} />
+              {echoCount > 0 && <span className="tabular-nums font-data">{echoCount}</span>}
+              <span className="hidden sm:inline font-data">{echoed ? 'Echoed' : 'Echo'}</span>
+            </button>
+
+            <Link
+              href={`/signal/${post.id}`}
+              className="flex items-center gap-1.5 text-xs transition-colors duration-150"
+              style={{ color: '#494454' }}
+              onMouseEnter={e => {
+                (e.currentTarget as HTMLAnchorElement).style.color = '#958ea0'
+              }}
+              onMouseLeave={e => {
+                (e.currentTarget as HTMLAnchorElement).style.color = '#494454'
+              }}
+              aria-label="Reply"
+            >
+              <MessageCircle className="h-4 w-4" />
+              {post._count.replies > 0 && (
+                <span className="tabular-nums font-data">{post._count.replies}</span>
+              )}
+              <span className="hidden sm:inline font-data">Reply</span>
+            </Link>
+          </div>
         </div>
       </div>
     </article>

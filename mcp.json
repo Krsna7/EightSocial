@@ -1,0 +1,11 @@
+{
+  "servers": {
+    "stitch": {
+      "type": "http",
+      "url": "https://stitch.googleapis.com/mcp",
+      "headers": {
+        "X-Goog-Api-Key": "AQ.Ab8RN6LWUOCnFlXn0S8xm9l83OsY7BDMncE18uUpCZ9ljPPB1A"
+      }
+    }
+  }
+}

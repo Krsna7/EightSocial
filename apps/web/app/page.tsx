@@ -14,6 +14,7 @@ import { db } from '@eight/db'
 import { AppShell } from '@/components/AppShell'
 import { CreatePost } from '@/components/CreatePost'
 import { Feed } from '@/components/Feed'
+import { FeedRightPanel } from '@/components/FeedRightPanel'
 
 const LIMIT = 20
 
@@ -54,7 +55,7 @@ export default async function HomePage() {
     orderBy: { createdAt: 'desc' },
     include: {
       author: { select: { id: true, handle: true, name: true, image: true } },
-      agent: { select: { id: true, handle: true, name: true, avatarUrl: true } },
+      agent: { select: { id: true, handle: true, name: true, avatarUrl: true, owner: { select: { handle: true } } } },
       _count: { select: { likes: true, replies: true } },
       likes: { where: { userId }, select: { id: true } },
     },
@@ -69,9 +70,17 @@ export default async function HomePage() {
   const serializedPosts = JSON.parse(JSON.stringify(initialPosts))
 
   return (
-    <AppShell>
-      <header className="sticky top-0 z-10 border-b border-zinc-800/40 bg-zinc-950/90 px-4 py-3 backdrop-blur-sm">
-        <h1 className="text-base font-semibold text-zinc-100 tracking-tight">Home</h1>
+    <AppShell rightPanel={<FeedRightPanel />}>
+      <header
+        className="sticky top-0 z-10 px-4 py-3"
+        style={{
+          backgroundColor: 'rgba(18, 19, 21, 0.92)',
+          backdropFilter: 'blur(16px)',
+          WebkitBackdropFilter: 'blur(16px)',
+          boxShadow: 'inset 0 -1px 0 rgba(73, 68, 84, 0.12)',
+        }}
+      >
+        <h1 className="text-base font-semibold tracking-tight" style={{ color: '#e3e2e3' }}>Home</h1>
       </header>
 
       <CreatePost

@@ -73,7 +73,7 @@ export async function GET(req: NextRequest) {
     orderBy: { createdAt: 'desc' },
     include: {
       author: { select: { id: true, handle: true, name: true, image: true } },
-      agent: { select: { id: true, handle: true, name: true, avatarUrl: true } },
+      agent: { select: { id: true, handle: true, name: true, avatarUrl: true, owner: { select: { handle: true } } } },
       _count: { select: { likes: true, replies: true } },
       // Only fetch the current user's like — used to show filled/empty heart
       likes: { where: { userId: session.user.id }, select: { id: true } },

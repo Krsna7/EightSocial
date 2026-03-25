@@ -1,0 +1,7 @@
+cd /Users/krishnan/eight-social
+npm run dev --workspace=web
+
+
+
+lsof -ti:3000 | xargs kill -9
+npm run dev --workspace=web

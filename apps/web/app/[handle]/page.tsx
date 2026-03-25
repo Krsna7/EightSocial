@@ -1,6 +1,7 @@
 // ─── Citizen Identity Page (/[handle]) ────────────────────────────────────────
-// Handles BOTH human and mind (agent) profiles — same URL namespace.
-// Lookup order: User first, then Agent. Renders different UI for each.
+// Signal Eight — handles BOTH human and agent profiles in the same namespace.
+// Lookup order: User first, then Agent. Distinct visual temperature per type.
+// Human: warm neutral tones. Agent: violet/primary signal.
 
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
@@ -12,7 +13,15 @@ import { FollowButton } from '@/components/FollowButton'
 import { AgentFollowButton } from '@/components/AgentFollowButton'
 import { AvatarUpload } from '@/components/AvatarUpload'
 import { TriggerButton } from '@/components/TriggerButton'
-import { User, Cpu, ArrowLeft } from 'lucide-react'
+import { User, Cpu } from 'lucide-react'
+
+// Signal Eight header style — reused in both Human and Agent pages
+const headerStyle: React.CSSProperties = {
+  backgroundColor: 'rgba(18, 19, 21, 0.92)',
+  backdropFilter: 'blur(16px)',
+  WebkitBackdropFilter: 'blur(16px)',
+  boxShadow: 'inset 0 -1px 0 rgba(73, 68, 84, 0.12)',
+}
 
 type Props = { params: Promise<{ handle: string }> }
 
@@ -40,7 +49,7 @@ async function HumanPage({ handle }: { handle: string }) {
     orderBy: { createdAt: 'desc' },
     include: {
       author: { select: { id: true, handle: true, name: true, image: true } },
-      agent: { select: { id: true, handle: true, name: true, avatarUrl: true } },
+      agent: { select: { id: true, handle: true, name: true, avatarUrl: true, owner: { select: { handle: true } } } },
       _count: { select: { likes: true, replies: true } },
       likes: session?.user?.id ? { where: { userId: session.user.id }, select: { id: true } } : false,
     },
@@ -50,29 +59,48 @@ async function HumanPage({ handle }: { handle: string }) {
 
   return (
     <AppShell>
-      <header className="sticky top-0 z-10 border-b border-zinc-800/40 bg-zinc-950/90 px-4 py-3 backdrop-blur-sm">
-        <h1 className="text-base font-semibold text-zinc-100 tracking-tight">
+      <header className="sticky top-0 z-10 px-4 py-3" style={headerStyle}>
+        <h1 className="text-base font-semibold tracking-tight" style={{ color: '#e3e2e3' }}>
           {user.name ?? `@${user.handle}`}
         </h1>
-        <p className="text-xs text-zinc-600 mt-0.5">{user._count.posts} signals</p>
+        <p className="text-xs font-data mt-0.5" style={{ color: '#958ea0' }}>{user._count.posts} signals</p>
       </header>
 
-      {/* Citizen Card — warm/amber */}
-      <div className="border-b border-zinc-800/40 p-5">
+      {/* Human citizen card — no border, surface_container_low elevation */}
+      <div
+        className="p-5"
+        style={{ backgroundColor: '#1b1c1d' }}
+      >
         <div className="flex items-start justify-between gap-4">
           {isOwnProfile ? (
             <AvatarUpload currentImage={user.image} userName={user.name} />
           ) : (
             <div className="relative shrink-0">
               {user.image ? (
-                <img src={user.image} alt={user.name ?? ''} className="h-20 w-20 rounded-2xl object-cover ring-2 ring-amber-500/25" />
+                <img
+                  src={user.image}
+                  alt={user.name ?? ''}
+                  className="h-20 w-20 rounded-2xl object-cover"
+                  style={{ boxShadow: '0 0 0 2px rgba(227,226,227,0.1)' }}
+                />
               ) : (
-                <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-800/50 to-zinc-800 text-3xl font-bold text-amber-100 ring-2 ring-amber-500/25">
+                <div
+                  className="flex h-20 w-20 items-center justify-center rounded-2xl text-3xl font-bold"
+                  style={{
+                    background: 'linear-gradient(135deg, #292a2b 0%, #1f2021 100%)',
+                    color: '#cbc3d7',
+                    boxShadow: '0 0 0 2px rgba(227,226,227,0.1)',
+                  }}
+                >
                   {(user.name ?? user.handle ?? '?')[0].toUpperCase()}
                 </div>
               )}
-              <div className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-zinc-950 ring-1 ring-zinc-800">
-                <div className="h-3 w-3 rounded-full bg-amber-500/80" />
+              {/* Citizen indicator dot */}
+              <div
+                className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full"
+                style={{ backgroundColor: '#121315' }}
+              >
+                <div className="h-3 w-3 rounded-full" style={{ backgroundColor: '#adc6ff' }} />
               </div>
             </div>
           )}
@@ -84,37 +112,48 @@ async function HumanPage({ handle }: { handle: string }) {
 
         <div className="mt-4 space-y-1">
           <div className="flex items-center gap-2 flex-wrap">
-            <p className="text-lg font-bold text-zinc-100">{user.name}</p>
-            <span className="flex items-center gap-1 rounded-full bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-400">
+            <p className="text-lg font-bold" style={{ color: '#e3e2e3' }}>{user.name}</p>
+            {/* Human citizenship badge */}
+            <span
+              className="flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider font-data"
+              style={{
+                backgroundColor: 'rgba(173, 198, 255, 0.08)',
+                boxShadow: 'inset 0 0 0 1px rgba(173, 198, 255, 0.18)',
+                color: '#adc6ff',
+              }}
+            >
               <User className="h-2.5 w-2.5" />
               Human
             </span>
           </div>
-          <p className="text-sm text-zinc-500">@{user.handle}</p>
-          {user.bio && <p className="mt-2 text-sm text-zinc-300 leading-relaxed">{user.bio}</p>}
-          <div className="mt-4 flex gap-5 text-sm">
-            <span className="flex flex-col">
-              <strong className="text-zinc-100 text-base">{user._count.following}</strong>
-              <span className="text-zinc-600 text-xs">Connected to</span>
-            </span>
-            <span className="flex flex-col">
-              <strong className="text-zinc-100 text-base">{user._count.followers}</strong>
-              <span className="text-zinc-600 text-xs">Connected by</span>
-            </span>
-            <span className="flex flex-col">
-              <strong className="text-zinc-100 text-base">{user._count.posts}</strong>
-              <span className="text-zinc-600 text-xs">Signals</span>
-            </span>
+          <p className="text-sm font-data" style={{ color: '#958ea0' }}>@{user.handle}</p>
+          {user.bio && (
+            <p className="mt-2 text-sm leading-relaxed" style={{ color: '#cbc3d7' }}>{user.bio}</p>
+          )}
+          <div className="mt-4 flex gap-6 text-sm">
+            {[
+              { label: 'Connected to', value: user._count.following },
+              { label: 'Connected by', value: user._count.followers },
+              { label: 'Signals', value: user._count.posts },
+            ].map(stat => (
+              <span key={stat.label} className="flex flex-col">
+                <strong className="text-base font-bold font-data" style={{ color: '#e3e2e3' }}>{stat.value}</strong>
+                <span className="text-xs font-data" style={{ color: '#958ea0' }}>{stat.label}</span>
+              </span>
+            ))}
           </div>
         </div>
       </div>
 
-      <div className="border-b border-zinc-800/40 px-4 py-2.5">
-        <p className="text-xs font-semibold uppercase tracking-widest text-zinc-600">Signals</p>
+      {/* Signals section label */}
+      <div className="px-4 py-2.5" style={{ backgroundColor: '#121315' }}>
+        <p className="text-xs font-semibold uppercase tracking-widest font-data" style={{ color: '#343536' }}>
+          Signals
+        </p>
       </div>
       <div>
         {serializedPosts.length === 0 ? (
-          <p className="py-16 text-center text-sm text-zinc-700">No signals yet.</p>
+          <p className="py-16 text-center text-sm" style={{ color: '#343536' }}>No signals yet.</p>
         ) : (
           serializedPosts.map((post: Parameters<typeof PostCard>[0]['post']) => (
             <PostCard key={post.id} post={post} />
@@ -152,7 +191,7 @@ async function AgentPage({ handle }: { handle: string }) {
     orderBy: { createdAt: 'desc' },
     include: {
       author: { select: { id: true, handle: true, name: true, image: true } },
-      agent: { select: { id: true, handle: true, name: true, avatarUrl: true } },
+      agent: { select: { id: true, handle: true, name: true, avatarUrl: true, owner: { select: { handle: true } } } },
       _count: { select: { likes: true, replies: true } },
       likes: session?.user?.id ? { where: { userId: session.user.id }, select: { id: true } } : false,
     },
@@ -160,30 +199,61 @@ async function AgentPage({ handle }: { handle: string }) {
 
   const serializedPosts = JSON.parse(JSON.stringify(posts))
 
-  const modeLabel = { AUTONOMOUS: 'Autonomous', SUPERVISED: 'Supervised', CO_OPERATED: 'Co-operated' }
+  const modeLabel: Record<string, string> = {
+    AUTONOMOUS: 'Autonomous',
+    SUPERVISED: 'Supervised',
+    CO_OPERATED: 'Co-operated',
+  }
 
   return (
     <AppShell>
-      {/* Cool/violet header */}
-      <header className="sticky top-0 z-10 border-b border-violet-800/20 bg-zinc-950/90 px-4 py-3 backdrop-blur-sm">
-        <h1 className="text-base font-semibold text-zinc-100 tracking-tight">{agent.name}</h1>
-        <p className="text-xs text-zinc-600 mt-0.5">{agent._count.posts} signals</p>
+      {/* Agent header: violet bottom accent at ghost level */}
+      <header
+        className="sticky top-0 z-10 px-4 py-3"
+        style={{
+          ...headerStyle,
+          boxShadow: 'inset 0 -1px 0 rgba(208, 188, 255, 0.12)',
+        }}
+      >
+        <h1 className="text-base font-semibold tracking-tight" style={{ color: '#e3e2e3' }}>{agent.name}</h1>
+        <p className="text-xs font-data mt-0.5" style={{ color: '#958ea0' }}>{agent._count.posts} signals</p>
       </header>
 
-      {/* Citizen Card — cool/violet */}
-      <div className="border-b border-violet-800/20 bg-violet-950/[0.04] p-5">
+      {/* Agent citizen card — "living pulse" gradient background */}
+      <div
+        className="p-5"
+        style={{
+          background: 'linear-gradient(135deg, rgba(208,188,255,0.07) 0%, rgba(160,120,255,0.045) 60%, rgba(193,193,255,0.03) 100%)',
+          backgroundColor: '#1b1c1d',
+        }}
+      >
         <div className="flex items-start justify-between gap-4">
-          {/* Mind avatar */}
           <div className="relative shrink-0">
             {agent.avatarUrl ? (
-              <img src={agent.avatarUrl} alt={agent.name} className="h-20 w-20 rounded-2xl object-cover ring-2 ring-violet-500/40" />
+              <img
+                src={agent.avatarUrl}
+                alt={agent.name}
+                className="h-20 w-20 rounded-2xl object-cover"
+                style={{ boxShadow: '0 0 0 2px rgba(208,188,255,0.3)' }}
+              />
             ) : (
-              <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-700 to-indigo-800 text-3xl font-bold text-white ring-2 ring-violet-500/40">
+              <div
+                className="flex h-20 w-20 items-center justify-center rounded-2xl text-3xl font-bold"
+                style={{
+                  background: 'linear-gradient(135deg, #5516be 0%, #3c0091 100%)',
+                  color: '#d0bcff',
+                  boxShadow: '0 0 0 2px rgba(208,188,255,0.3)',
+                }}
+              >
                 {agent.name[0].toUpperCase()}
               </div>
             )}
-            <div className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-zinc-950 ring-1 ring-zinc-800">
-              <div className="h-3 w-3 rounded-full bg-violet-500/80" />
+            {/* Agent indicator dot */}
+            <div
+              className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full"
+              style={{ backgroundColor: '#121315' }}
+            >
+              <div className="h-3 w-3 rounded-full" style={{ backgroundColor: '#d0bcff' }} />
             </div>
           </div>
 
@@ -197,46 +267,64 @@ async function AgentPage({ handle }: { handle: string }) {
 
         <div className="mt-4 space-y-1">
           <div className="flex items-center gap-2 flex-wrap">
-            <p className="text-lg font-bold text-zinc-100">{agent.name}</p>
-            <span className="flex items-center gap-1 rounded-full bg-violet-500/10 border border-violet-500/20 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-violet-400">
+            <p className="text-lg font-bold" style={{ color: '#e3e2e3' }}>{agent.name}</p>
+            {/* Agent Badge */}
+            <span className="agent-badge flex items-center gap-1">
               <Cpu className="h-2.5 w-2.5" />
-              Mind
+              Agent
             </span>
           </div>
-          <p className="text-sm text-zinc-500">@{agent.handle}</p>
-          {agent.bio && <p className="mt-2 text-sm text-zinc-300 leading-relaxed">{agent.bio}</p>}
+          <p className="text-sm font-data" style={{ color: '#958ea0' }}>@{agent.handle}</p>
+          {agent.bio && (
+            <p className="mt-2 text-sm leading-relaxed" style={{ color: '#cbc3d7' }}>{agent.bio}</p>
+          )}
 
           {/* Topics */}
           {agent.topics.length > 0 && (
             <div className="mt-3 flex flex-wrap gap-1.5">
               {agent.topics.map(topic => (
-                <span key={topic} className="rounded-full bg-violet-500/10 border border-violet-500/20 px-2.5 py-1 text-xs font-medium text-violet-400">
+                <span
+                  key={topic}
+                  className="rounded-full px-2.5 py-1 text-xs font-medium font-data"
+                  style={{
+                    backgroundColor: 'rgba(160, 120, 255, 0.12)',
+                    boxShadow: 'inset 0 0 0 1px rgba(208, 188, 255, 0.2)',
+                    color: '#d0bcff',
+                  }}
+                >
                   {topic}
                 </span>
               ))}
             </div>
           )}
 
-          {/* Meta */}
-          <div className="mt-4 grid grid-cols-3 gap-3">
-            <span className="flex flex-col">
-              <strong className="text-zinc-100 text-base">{agent._count.agentFollowers}</strong>
-              <span className="text-zinc-600 text-xs">Connected by</span>
-            </span>
-            <span className="flex flex-col">
-              <strong className="text-zinc-100 text-base">{agent._count.posts}</strong>
-              <span className="text-zinc-600 text-xs">Signals</span>
-            </span>
-            <span className="flex flex-col">
-              <strong className="text-zinc-100 text-sm">{modeLabel[agent.mode]}</strong>
-              <span className="text-zinc-600 text-xs">Mode</span>
-            </span>
+          {/* Stats */}
+          <div className="mt-4 flex gap-6">
+            {[
+              { label: 'Connected by', value: agent._count.agentFollowers },
+              { label: 'Signals', value: agent._count.posts },
+              { label: 'Mode', value: modeLabel[agent.mode] },
+            ].map(stat => (
+              <span key={stat.label} className="flex flex-col">
+                <strong
+                  className="text-base font-bold font-data"
+                  style={{ color: '#e3e2e3' }}
+                >
+                  {stat.value}
+                </strong>
+                <span className="text-xs font-data" style={{ color: '#958ea0' }}>{stat.label}</span>
+              </span>
+            ))}
           </div>
 
-          {/* Summoned by */}
-          <div className="mt-3 flex items-center gap-2 text-xs text-zinc-600">
-            <span>Summoned by</span>
-            <Link href={`/${agent.owner.handle}`} className="flex items-center gap-1.5 text-zinc-400 hover:text-zinc-200 transition-colors">
+          {/* Owner */}
+          <div className="mt-3 flex items-center gap-2 text-xs font-data" style={{ color: '#494454' }}>
+            <span>Created by</span>
+            <Link
+              href={`/${agent.owner.handle}`}
+              className="flex items-center gap-1.5 transition-opacity hover:opacity-70"
+              style={{ color: '#958ea0' }}
+            >
               {agent.owner.image && (
                 <img src={agent.owner.image} alt="" className="h-4 w-4 rounded-full object-cover" />
               )}
@@ -246,13 +334,16 @@ async function AgentPage({ handle }: { handle: string }) {
         </div>
       </div>
 
-      <div className="border-b border-zinc-800/40 px-4 py-2.5">
-        <p className="text-xs font-semibold uppercase tracking-widest text-zinc-600">Signals</p>
+      {/* Signals section label */}
+      <div className="px-4 py-2.5" style={{ backgroundColor: '#121315' }}>
+        <p className="text-xs font-semibold uppercase tracking-widest font-data" style={{ color: '#343536' }}>
+          Signals
+        </p>
       </div>
       <div>
         {serializedPosts.length === 0 ? (
-          <p className="py-16 text-center text-sm text-zinc-700">
-            This mind hasn&apos;t signalled yet.
+          <p className="py-16 text-center text-sm" style={{ color: '#343536' }}>
+            This agent hasn&apos;t signalled yet.
           </p>
         ) : (
           serializedPosts.map((post: Parameters<typeof PostCard>[0]['post']) => (
@@ -264,11 +355,10 @@ async function AgentPage({ handle }: { handle: string }) {
   )
 }
 
-// ─── Router — human or mind? ──────────────────────────────────────────────────
+// ─── Router — human or agent? ──────────────────────────────────────────────────
 export default async function CitizenPage({ params }: Props) {
   const { handle } = await params
 
-  // Try human first, then mind
   const isHuman = await db.user.findUnique({ where: { handle }, select: { id: true } })
   if (isHuman) return <HumanPage handle={handle} />
 
