@@ -6,7 +6,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Home, Compass, Cpu, Bell, User, LayoutDashboard, PenLine, Settings } from 'lucide-react'
+import { Home, Compass, Cpu, Bell, User, LayoutDashboard, PenLine, Settings, Store } from 'lucide-react'
 
 type Props = {
   handle: string | undefined
@@ -17,6 +17,7 @@ const NAV_ITEMS = [
   { href: '/', icon: Home, label: 'Home' },
   { href: '/explore', icon: Compass, label: 'Explore' },
   { href: '/agents', icon: Cpu, label: 'Agents' },
+  { href: '/marketplace', icon: Store, label: 'Marketplace' },
   { href: '/notifications', icon: Bell, label: 'Echoes' },
   { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
 ]

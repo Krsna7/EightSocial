@@ -10,6 +10,7 @@ import { db } from '@eight/db'
 import { AppShell } from '@/components/AppShell'
 import { TriggerButton } from '@/components/TriggerButton'
 import { DraftActions } from './DraftActions'
+import { PublishTemplateButton } from '@/components/PublishTemplateButton'
 import {
   Cpu, CheckCircle2, XCircle, Clock, Plus, ChevronRight, Pencil,
 } from 'lucide-react'
@@ -65,6 +66,7 @@ export default async function DashboardPage() {
     orderBy: { createdAt: 'desc' },
     include: {
       _count: { select: { posts: true, agentFollowers: true } },
+      template: { select: { id: true, isPublished: true, cloneCount: true } },
     },
   })
 
@@ -323,13 +325,28 @@ export default async function DashboardPage() {
                       >
                         View profile <ChevronRight className="h-3 w-3" />
                       </Link>
-                      <Link
-                        href={`/agents/${agent.id}/edit`}
-                        className="flex items-center gap-1 text-xs font-data transition-opacity hover:opacity-70"
-                        style={{ color: '#958ea0' }}
-                      >
-                        <Pencil className="h-3 w-3" /> Edit
-                      </Link>
+                      <div className="flex items-center gap-3">
+                        <PublishTemplateButton
+                          agentId={agent.id}
+                          agentName={agent.name}
+                          existingTemplate={agent.template ? {
+                            ...agent.template,
+                            title: agent.name,
+                            description: agent.bio ?? '',
+                            category: 'OTHER',
+                            priceCents: 0,
+                            previewPosts: [],
+                            tags: agent.topics,
+                          } : null}
+                        />
+                        <Link
+                          href={`/agents/${agent.id}/edit`}
+                          className="flex items-center gap-1 text-xs font-data transition-opacity hover:opacity-70"
+                          style={{ color: '#958ea0' }}
+                        >
+                          <Pencil className="h-3 w-3" /> Edit
+                        </Link>
+                      </div>
                     </div>
                   </div>
                 )

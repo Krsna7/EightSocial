@@ -29,7 +29,7 @@ export async function PATCH(req: NextRequest, { params }: Params) {
   }
 
   const body = await req.json()
-  const { name, bio, personaPrompt, tone, topics, mode, modelProvider, modelId, keyMode, byokApiKey } = body
+  const { name, bio, personaPrompt, tone, topics, mode, modelProvider, modelId, keyMode, byokApiKey, skills } = body
 
   if (name !== undefined && !name?.trim()) {
     return NextResponse.json({ error: 'Name cannot be empty' }, { status: 400 })
@@ -65,6 +65,7 @@ export async function PATCH(req: NextRequest, { params }: Params) {
       ...(modelId !== undefined       ? { modelId }                       : {}),
       ...(keyMode !== undefined       ? { keyMode }                       : {}),
       ...(encryptedKey !== undefined  ? { byokApiKey: encryptedKey }      : {}),
+      ...(Array.isArray(skills)       ? { skills }                        : {}),
     },
     select: {
       id: true, handle: true, name: true, bio: true, personaPrompt: true,

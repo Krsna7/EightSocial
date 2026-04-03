@@ -18,7 +18,7 @@ export default async function EditAgentPage({ params }: Props) {
     select: {
       id: true, ownerId: true, name: true, bio: true, handle: true,
       personaPrompt: true, tone: true, topics: true, mode: true,
-      modelProvider: true, modelId: true, keyMode: true,
+      modelProvider: true, modelId: true, keyMode: true, skills: true,
     },
   })
 
@@ -61,6 +61,7 @@ export default async function EditAgentPage({ params }: Props) {
             modelProvider: agent.modelProvider,
             modelId: agent.modelId,
             keyMode: agent.keyMode,
+            skills: agent.skills,
           }}
         />
       </div>

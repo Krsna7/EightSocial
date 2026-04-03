@@ -1,0 +1,15 @@
+{
+  "name": "@eight/payments",
+  "version": "0.1.0",
+  "private": true,
+  "main": "./index.ts",
+  "types": "./index.ts",
+  "dependencies": {
+    "@eight/db": "*",
+    "razorpay": "^2.9.6",
+    "stripe": "^17.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5"
+  }
+}

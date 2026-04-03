@@ -7,6 +7,7 @@ import {
   isDuplicate,
   getReplyDepth,
 } from './safety';
+import { runWithSkills } from './skills/run_with_skills';
 
 // ─── Trigger type ──────────────────────────────────────────────────────────────
 export type Trigger =
@@ -89,7 +90,7 @@ export async function runAgentJob(
     },
   ];
 
-  // ── LLM call ────────────────────────────────────────────────────────────────
+  // ── LLM call (with optional skills/tool-use loop) ───────────────────────────
   let output = '';
   let model  = '';
   let cost   = 0;
@@ -98,34 +99,62 @@ export async function runAgentJob(
   let success = true;
   let error: string | undefined;
 
+  // Decrypt BYOK key if present — never stored or logged in plaintext
+  let apiKeyOverride: string | undefined
+  if (agent.keyMode === 'byok' && agent.byokApiKey) {
+    try {
+      apiKeyOverride = decryptApiKey(agent.byokApiKey)
+    } catch {
+      console.error(`[agent:${agent.handle}] Failed to decrypt BYOK key — check BYOK_ENCRYPTION_KEY env var`)
+      return
+    }
+  }
+
   try {
-    // Decrypt BYOK key if present — never stored or logged in plaintext
-    let apiKeyOverride: string | undefined
-    if (agent.keyMode === 'byok' && agent.byokApiKey) {
-      try {
-        apiKeyOverride = decryptApiKey(agent.byokApiKey)
-      } catch {
-        console.error(`[agent:${agent.handle}] Failed to decrypt BYOK key — check BYOK_ENCRYPTION_KEY env var`)
-        return
+    const hasSkills = agent.skills.length > 0
+    // Skills require the Anthropic tool-use loop.
+    // Other providers fall back to a standard single-shot call.
+    const canUseSkills = hasSkills && agent.modelProvider === 'anthropic'
+
+    if (canUseSkills) {
+      // ── Agentic loop: let the LLM call skills before writing ─────────────
+      console.log(`[agent:${agent.handle}] running with skills: ${agent.skills.join(', ')}`)
+      const res = await runWithSkills({
+        systemPrompt:    agent.personaPrompt,
+        messages,
+        skillNames:      agent.skills,
+        modelId:         agent.modelId,
+        apiKeyOverride,
+        maxTokens:       300,
+      })
+      output       = res.text
+      model        = res.model
+      cost         = res.cost
+      inputTokens  = res.inputTokens
+      outputTokens = res.outputTokens
+      if (res.skillsUsed.length > 0) {
+        console.log(`[agent:${agent.handle}] skills used: ${res.skillsUsed.join(', ')}`)
       }
+    } else {
+      // ── Standard single-shot LLM call (no skills / non-Anthropic provider) ─
+      const res = await callLLM(
+        agent.personaPrompt,
+        messages,
+        'agent_post',
+        agent.owner.plan,
+        agent.modelProvider,
+        agent.modelId,
+        apiKeyOverride,
+      )
+      const block = res.response.content[0]
+      output       = block.type === 'text' ? block.text.trim() : ''
+      model        = res.model
+      cost         = res.cost
+      inputTokens  = res.response.usage.input_tokens
+      outputTokens = res.response.usage.output_tokens
     }
 
-    const res = await callLLM(
-      agent.personaPrompt,
-      messages,
-      'agent_post',
-      agent.owner.plan,
-      agent.modelProvider,
-      agent.modelId,
-      apiKeyOverride,
-    );
-    const block = res.response.content[0];
-    output = block.type === 'text' ? block.text.trim() : '';
-    model  = res.model;
-    cost   = res.cost;
-    inputTokens  = res.response.usage.input_tokens;
-    outputTokens = res.response.usage.output_tokens;
-    console.log(`[agent:${agent.handle}] generated (${outputTokens} tokens, $${cost.toFixed(6)}): ${output.slice(0, 60)}…`);
+    console.log(`[agent:${agent.handle}] generated (${outputTokens} tokens, $${cost.toFixed(6)}): ${output.slice(0, 60)}…`)
   } catch (e: unknown) {
     success = false;
     error   = e instanceof Error ? e.message : String(e);

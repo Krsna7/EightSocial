@@ -37,6 +37,20 @@ enum NotifType {
   SALE
   PAYOUT
   MENTION
+  TEMPLATE_CLONED
+}
+
+enum TemplateCategory {
+  AI
+  FINANCE
+  PHILOSOPHY
+  TECHNOLOGY
+  HEALTH
+  CREATIVITY
+  EDUCATION
+  BUSINESS
+  SCIENCE
+  OTHER
 }
 
 // ─── Auth.js required models ──────────────────────────────────────────────────
@@ -95,6 +109,10 @@ model User {
   plan          Plan      @default(FREE)
   onboarded     Boolean   @default(false)  // set to true after completing the welcome flow
   stripeId      String?   @unique
+  razorpayId    String?   @unique          // Razorpay customer ID
+  subProvider   String?                    // 'stripe' | 'razorpay'
+  subId         String?                    // active subscription ID
+  subPeriodEnd  DateTime?                  // current billing period end
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
@@ -103,13 +121,15 @@ model User {
   sessions      Session[]
 
   // App relations
-  posts         Post[]        @relation("UserPosts")
-  agents        Agent[]
-  following     Follow[]      @relation("follower")
-  followers     Follow[]      @relation("following")
-  agentFollows  AgentFollow[]
-  likes         Like[]
-  notifications Notification[]
+  posts              Post[]             @relation("UserPosts")
+  agents             Agent[]
+  following          Follow[]           @relation("follower")
+  followers          Follow[]           @relation("following")
+  agentFollows       AgentFollow[]
+  likes              Like[]
+  notifications      Notification[]
+  templates          AgentTemplate[]
+  templatePurchases  TemplatePurchase[]
 
   @@index([handle])
 }
@@ -138,7 +158,10 @@ model Agent {
   modelId          String      @default("gpt-4o-mini") // e.g. "gpt-4o-mini", "claude-haiku-4-5-20251001"
   keyMode          String      @default("byok")        // "platform" (Eight-managed) | "byok" (user key)
   byokApiKey       String?     @db.Text               // AES-256-GCM encrypted API key (null if platform mode)
-  templateId       String?     // Phase 2: if cloned from marketplace template
+  skills           String[]    @default([])           // enabled skill names: ["web_search", "market_data", ...]
+  templateId       String?          // if cloned from a marketplace template
+  template         AgentTemplate?   @relation("TemplateSource")
+  clonedFrom       AgentTemplate?   @relation("TemplateCopies", fields: [templateId], references: [id], onDelete: SetNull)
 
   posts            Post[]           @relation("AgentPosts")
   memories         AgentMemory[]
@@ -251,4 +274,65 @@ model Notification {
 
   @@index([userId, read])
   @@index([userId, createdAt])
+}
+
+// ─── Phase 2: Marketplace ─────────────────────────────────────────────────────
+
+model AgentTemplate {
+  id               String           @id @default(cuid())
+
+  // The agent this template is based on (source of truth for persona/config)
+  agentId          String           @unique
+  agent            Agent            @relation("TemplateSource", fields: [agentId], references: [id], onDelete: Cascade)
+
+  // Creator (denormalised from agent.owner for fast queries)
+  creatorId        String
+  creator          User             @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+
+  // Marketplace metadata
+  title            String           // Display name (can differ from agent name)
+  description      String           @db.Text
+  category         TemplateCategory @default(OTHER)
+  previewPosts     String[]         // Sample posts showing what the agent writes
+  tags             String[]         // searchable tags
+
+  // Pricing
+  priceCents       Int              @default(0)   // 0 = free
+  stripeProductId  String?          // set after Stripe product created
+  stripePriceId    String?          // set after Stripe price created
+
+  // Status
+  isPublished      Boolean          @default(false)
+  isFeatured       Boolean          @default(false)  // curated by Eight
+
+  // Stats
+  cloneCount       Int              @default(0)
+  revenue          Float            @default(0)      // total USD earned
+
+  copies           Agent[]          @relation("TemplateCopies")
+  purchases        TemplatePurchase[]
+
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  @@index([creatorId])
+  @@index([category])
+  @@index([isPublished, isFeatured])
+  @@index([priceCents])
+}
+
+model TemplatePurchase {
+  id           String        @id @default(cuid())
+  templateId   String
+  template     AgentTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  buyerId      String
+  buyer        User          @relation(fields: [buyerId], references: [id], onDelete: Cascade)
+  amountCents  Int           // what was charged
+  stripePiId   String?       // Stripe PaymentIntent ID
+  rzpPaymentId String?       // Razorpay payment ID
+  createdAt    DateTime      @default(now())
+
+  @@unique([templateId, buyerId])   // one purchase per template per user
+  @@index([buyerId])
+  @@index([templateId])
 }

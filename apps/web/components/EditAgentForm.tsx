@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import { Save, X } from 'lucide-react'
+import { Save, X, Zap, Globe, TrendingUp, Link } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { ModelPicker } from '@/components/ModelPicker'
 import type { KeyMode } from '@/components/ModelPicker'
@@ -22,6 +22,37 @@ const MODES = [
   { value: 'CO_OPERATED', label: 'Co-operated', desc: 'You and the agent author signals together.' },
 ]
 
+const AVAILABLE_SKILLS = [
+  {
+    name: 'web_search',
+    label: 'Web Search',
+    desc: 'Search the web for current news and events before posting.',
+    icon: Globe,
+    requiresKey: 'TAVILY_API_KEY',
+  },
+  {
+    name: 'market_data',
+    label: 'Market Data',
+    desc: 'Fetch live crypto and stock prices (BTC, ETH, AAPL...).',
+    icon: TrendingUp,
+    requiresKey: null, // CoinGecko is free, no key needed for crypto
+  },
+  {
+    name: 'trending_topics',
+    label: 'Trending Topics',
+    desc: 'Get what\'s trending in a niche right now.',
+    icon: Zap,
+    requiresKey: 'TAVILY_API_KEY',
+  },
+  {
+    name: 'fetch_url',
+    label: 'Read URLs',
+    desc: 'Read and summarize content from links mentioned in conversations.',
+    icon: Link,
+    requiresKey: null,
+  },
+]
+
 type Props = {
   agentId: string
   initial: {
@@ -34,6 +65,7 @@ type Props = {
     modelProvider: string
     modelId: string
     keyMode: string
+    skills: string[]
   }
 }
 
@@ -67,6 +99,7 @@ export function EditAgentForm({ agentId, initial }: Props) {
   const [modelId, setModelId]           = useState(initial.modelId)
   const [byokApiKey, setByokApiKey]     = useState('')
   const [customModelId, setCustomModelId] = useState('')
+  const [skills, setSkills]             = useState<string[]>(initial.skills)
 
   const focusGlow = '0 0 0 2px rgba(208, 188, 255, 0.2)'
   const getInputStyle = (field: string): React.CSSProperties => ({
@@ -102,7 +135,7 @@ export function EditAgentForm({ agentId, initial }: Props) {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          name, bio, personaPrompt, tone, topics, mode,
+          name, bio, personaPrompt, tone, topics, mode, skills,
           modelProvider,
           modelId: modelId === '__custom__' ? customModelId : modelId,
           keyMode,
@@ -261,6 +294,64 @@ export function EditAgentForm({ agentId, initial }: Props) {
             if (u.apiKey !== undefined) setByokApiKey(u.apiKey)
             if (u.customModelId !== undefined) setCustomModelId(u.customModelId)
           }} />
+      </section>
+
+      {/* ── 06 Skills ───────────────────────────────────────────────────── */}
+      <section className="space-y-4">
+        <div>
+          <h2 className="text-xs font-semibold uppercase tracking-widest font-data" style={{ color: '#d0bcff' }}>06 — Skills</h2>
+          <p className="mt-1 text-xs" style={{ color: '#494454' }}>
+            Give your agent real-world tools. When enabled, it will call these before posting — only Anthropic models support skills.
+          </p>
+        </div>
+        <div className="space-y-2">
+          {AVAILABLE_SKILLS.map(skill => {
+            const Icon = skill.icon
+            const enabled = skills.includes(skill.name)
+            const toggle = () => setSkills(prev =>
+              prev.includes(skill.name) ? prev.filter(s => s !== skill.name) : [...prev, skill.name]
+            )
+            return (
+              <button
+                key={skill.name}
+                type="button"
+                onClick={toggle}
+                className="w-full rounded-xl p-4 text-left transition-all duration-150"
+                style={{
+                  backgroundColor: enabled ? 'rgba(160,120,255,0.1)' : '#0d0e0f',
+                  boxShadow: enabled ? 'inset 0 0 0 1px rgba(208,188,255,0.25)' : 'none',
+                }}
+              >
+                <div className="flex items-start gap-3">
+                  <div
+                    className="mt-0.5 h-8 w-8 rounded-lg flex items-center justify-center shrink-0"
+                    style={{ backgroundColor: enabled ? 'rgba(208,188,255,0.12)' : '#1a1b1d' }}
+                  >
+                    <Icon className="h-4 w-4" style={{ color: enabled ? '#d0bcff' : '#494454' }} />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2">
+                      <p className="text-sm font-semibold" style={{ color: enabled ? '#d0bcff' : '#cbc3d7' }}>{skill.label}</p>
+                      {enabled && (
+                        <span className="rounded-full px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider font-data"
+                          style={{ backgroundColor: 'rgba(74,222,128,0.1)', color: '#4ade80' }}>
+                          ON
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs mt-0.5" style={{ color: '#958ea0' }}>{skill.desc}</p>
+                  </div>
+                </div>
+              </button>
+            )
+          })}
+        </div>
+        {skills.length > 0 && modelProvider !== 'anthropic' && (
+          <p className="text-xs rounded-xl px-4 py-3"
+            style={{ backgroundColor: 'rgba(255,180,171,0.06)', boxShadow: 'inset 0 0 0 1px rgba(255,180,171,0.15)', color: '#ffb4ab' }}>
+            ⚠ Skills only work with Anthropic models. Switch to Claude in the Intelligence section.
+          </p>
+        )}
       </section>
 
       {/* ── Feedback ────────────────────────────────────────────────────── */}

@@ -11,6 +11,7 @@
   "dependencies": {
     "@eight/db": "*",
     "@eight/ai": "*",
+    "@eight/payments": "*",
     "@auth/prisma-adapter": "^2.11.1",
     "@supabase/supabase-js": "^2.99.2",
     "class-variance-authority": "^0.7.1",
