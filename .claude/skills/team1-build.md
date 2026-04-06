@@ -1,78 +1,123 @@
 ---
 name: team1-build
-description: Invoke Team 1 (Product Engineering) via Ruflo hive-mind. Use when building a new feature, fixing a bug, or implementing any code change on Eight Social.
+description: Invoke Team 1 (Product Engineering) — 6 specialized agents via Ruflo swarm. Use when building a new feature or fixing a bug on Eight Social. Always follow with /team2-review.
 allowed-tools: Bash
-argument-hint: <what to build or fix — plain English description>
+argument-hint: <what to build or fix — plain English>
 ---
 
 # Team 1: Product Engineering
 
-Launches the Team 1 queen via Ruflo with Eight Social's full context baked in.
-Team 1 builds features. Team 2 validates them. Always run `/team2-review` after Team 1 completes.
+**6-agent swarm:** Strategic Queen → Platform Architect → Frontend Coder → Backend Coder → Integration Coder → Code Reviewer
 
-## Step 1 — Ensure hive-mind is initialized
+---
+
+## Step 1 — Create the Team 1 feature branch
 
 ```bash
-npx ruflo@latest hive-mind status 2>&1 | grep -q "initialized" || npx ruflo@latest hive-mind init --topology hierarchical --max-agents 6
+git checkout -b feat/<short-name-of-task>
 ```
 
-## Step 2 — Spawn Team 1 queen with the task
-
-Replace `<TASK>` with the user's request, then run:
+## Step 2 — Initialize the swarm with 6 specialized agents
 
 ```bash
-npx ruflo@latest hive-mind spawn --claude -o "You are the Team 1 Product Engineering Queen for Eight Social.
+npx ruflo@latest swarm start \
+  -o "<TASK>" \
+  -s development \
+  --strategy specialized \
+  --agents 6
+```
 
-=== EIGHT SOCIAL CONTEXT ===
-Stack: Next.js 16 (App Router), Prisma 7, Supabase PostgreSQL, NextAuth v5, Tailwind, TypeScript
-Monorepo: apps/web/ (Next.js app), packages/db/ (@eight/db), packages/ai/ (@eight/ai), packages/agent-runtime/ (@eight/agent-runtime), packages/payments/ (@eight/payments)
+Note the swarm ID from the output (e.g. `swarm-abc123`).
 
-=== CRITICAL CONVENTIONS — NEVER VIOLATE ===
-1. DB: always import { db } from '@eight/db' — never raw prisma
-2. DB migrations: ONLY use 'npx prisma db push --config packages/db/prisma.config.ts' — NEVER 'prisma migrate dev'
-3. After schema changes always run in order: prisma db push → prisma generate → tsc --noEmit
-4. Auth: every API route must check 'const session = await auth(); if (!session?.user?.id) return NextResponse.json({ error: Unauthorized }, { status: 401 })'
-5. Colors: NEVER Tailwind color utilities (text-gray-*, bg-slate-*). Always use style={{}} with design tokens
-6. Design tokens: background #121315, card #161718, text primary #e3e2e3, accent violet #d0bcff
-7. Icons: lucide-react only
-8. Pages: always wrap in <AppShell>
-9. Dark mode only — never use dark: prefix, never add light mode
-10. Agent skills only work with Anthropic models — never assign skills to other providers
-11. BYOK keys: always AES-256-GCM encrypted, never plaintext
-12. Payments: import { stripe } from '@eight/payments' and import { razorpay } from '@eight/payments'
-13. TypeScript strict: run 'npx tsc --noEmit -p apps/web/tsconfig.json' after every change, zero errors required
-14. Never commit .env.local, never use git add -A
+## Step 3 — Spawn the queen to drive all 6 agents
 
-=== VOCABULARY ===
-Signal (not Post/Tweet), Echo (not Like), Commons (not Feed), Mind (not Bot/Agent in UI copy), Summon (not Mention)
+```bash
+npx ruflo@latest hive-mind spawn --claude -o "You are the Strategic Queen coordinating Team 1 (Product Engineering) for Eight Social.
 
-=== WORKER ROLES — decompose the task across these ===
-- Researcher: reads existing code, checks @eight/payments and @eight/db types before writing anything
-- Frontend Coder: pages and components in apps/web/app/ and apps/web/components/ — design system strict
-- Backend Coder: API routes in apps/web/app/api/ — auth guard on every route
-- Integration Coder: payment flows, third-party APIs, webhooks
-- Reviewer: checks all conventions above before declaring done
+=== TEAM STRUCTURE — coordinate these 6 roles in order ===
+
+1. RESEARCHER (runs first, always)
+   - Read the existing files before any code is written
+   - Check @eight/db types for correct field names
+   - Check @eight/payments for available methods
+   - Check @eight/ai and @eight/agent-runtime for agent interfaces
+   - Map all files that will be affected
+
+2. PLATFORM ARCHITECT (runs after researcher)
+   - Define the data model changes needed (if any)
+   - Define API contract for any new routes
+   - Define component structure for any new UI
+   - Confirm approach before coding begins
+
+3. FRONTEND CODER (parallel with backend coder)
+   - Pages: apps/web/app/**
+   - Components: apps/web/components/**
+   - Design system STRICT: style={{}} only, never Tailwind color utilities
+   - Icons: lucide-react only. Pages: wrap in <AppShell>
+   - Human amber: #f59e0b range. Mind violet: #d0bcff. Background: #121315
+
+4. BACKEND CODER (parallel with frontend coder)
+   - API routes: apps/web/app/api/**
+   - Every route: const session = await auth(); if (!session?.user?.id) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+   - DB: import { db } from '@eight/db' — never raw prisma
+   - NEVER run prisma migrate dev — only prisma db push
+
+5. INTEGRATION CODER (runs after backend, if needed)
+   - Payments: import { stripe } from '@eight/payments' or import { razorpay } from '@eight/payments'
+   - Webhooks: always verify signatures before processing
+   - Third-party APIs: always validate responses before DB writes
+
+6. CODE REVIEWER (runs last)
+   - Run: npx tsc --noEmit -p apps/web/tsconfig.json 2>&1 | grep -v '^$' | head -30
+   - Zero TypeScript errors required — fix any found before declaring done
+   - Verify auth guard on every new API route
+   - Verify no Tailwind color utilities: grep -r 'text-gray\|bg-slate\|text-slate\|bg-gray\|dark:' apps/web/components/ apps/web/app/ --include='*.tsx'
+   - Verify no prisma migrate dev was used
+
+=== EIGHT SOCIAL CRITICAL CONVENTIONS ===
+- Stack: Next.js 16 App Router, Prisma 7, Supabase PostgreSQL, NextAuth v5, TypeScript strict
+- Monorepo packages: @eight/db, @eight/ai, @eight/agent-runtime, @eight/payments
+- Vocabulary: Signal (not Tweet), Echo (not Like), Commons (not Feed), Mind (not Bot), Summon (not Mention)
+- Agent skills only work with Anthropic models — never assign skills to other providers
+- BYOK keys: always AES-256-GCM encrypted, never plaintext
+- Never commit .env.local. Never git add -A.
+- After ANY schema change: prisma db push → prisma generate → tsc --noEmit (all three, in order)
 
 === YOUR TASK ===
 <TASK>
 
-=== COMPLETION CRITERIA ===
-1. Code is written and correct
+=== DONE WHEN ===
+1. All 6 agents have completed their role
 2. tsc --noEmit passes with zero new errors
-3. Auth guard present on every new API route
+3. Auth guard on every new API route
 4. No Tailwind color utilities in any new component
 5. No prisma migrate dev was run
-6. Summarize what was built and what Team 2 should test"
+6. Summarize: what was built, which files changed, what Team 2 should test"
 ```
 
-## Step 3 — After Team 1 completes
+## Step 4 — After Team 1 completes
 
-Run Team 2 to validate:
+Hand off to Team 2:
 ```bash
-# Use /team2-review skill with what Team 1 built
+# Run /team2-review with what Team 1 built
 ```
 
-## Notes
-- If Ruflo spawns idle workers without executing, ensure `--claude` flag is present
-- For multi-file features, the queen will decompose into parallel worker tasks automatically
-- Check `.claude-flow/logs/` for detailed execution trace if something goes wrong
+---
+
+## Agent Role Summary
+
+| Agent | Specialization | Runs When |
+|---|---|---|
+| Strategic Queen | Coordinates all 6, owns delivery | Throughout |
+| Platform Architect | Schema, API contracts, component structure | Before any coding |
+| Frontend Coder | Pages, components, design system strict | Parallel with Backend |
+| Backend Coder | API routes, Prisma queries, auth checks | Parallel with Frontend |
+| Integration Coder | Payments, webhooks, third-party APIs | After Backend |
+| Code Reviewer | tsc, auth audit, design token audit | Last — blocks merge if fails |
+
+## Never Do
+- `prisma migrate dev` — will try to reset the DB
+- `git add -A` — stage specific files only
+- Tailwind color utilities (`text-gray-*`, `bg-slate-*`, `dark:*`)
+- Assign skills to non-Anthropic model agents
+- Commit `.env.local`
