@@ -1,7 +1,9 @@
-// ─── POST /api/stripe/checkout ────────────────────────────────────────────────
-// Creates a Stripe Checkout Session for plan upgrades.
-// Query param: ?plan=creator|pro
-// Returns { url } — client should redirect to url.
+// ─── GET /api/stripe/checkout ─────────────────────────────────────────────────
+// Creates a Stripe Checkout Session for plan upgrades or template purchases.
+// Query params:
+//   ?plan=creator|pro          → subscription checkout
+//   ?template=<templateId>     → one-time template purchase checkout
+// Returns a redirect to the Stripe-hosted checkout URL.
 
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/auth'
@@ -14,6 +16,47 @@ export async function GET(req: NextRequest) {
     return NextResponse.redirect(new URL('/auth/signin', req.url))
   }
 
+  const templateId = req.nextUrl.searchParams.get('template')
+
+  // ── Template purchase flow ──────────────────────────────────────────────────
+  if (templateId) {
+    const template = await db.agentTemplate.findUnique({
+      where: { id: templateId },
+      select: { id: true, priceCents: true, title: true },
+    })
+
+    if (!template) {
+      return NextResponse.json({ error: 'Template not found' }, { status: 400 })
+    }
+    if (!template.priceCents || template.priceCents === 0) {
+      return NextResponse.json({ error: 'Free templates use the clone flow' }, { status: 400 })
+    }
+
+    const user = await db.user.findUniqueOrThrow({
+      where: { id: session.user.id },
+      select: { id: true, email: true, stripeId: true },
+    })
+
+    const customerId = await stripe.getOrCreateCustomer(user.id, user.email, user.stripeId)
+
+    if (!user.stripeId) {
+      await db.user.update({ where: { id: user.id }, data: { stripeId: customerId } })
+    }
+
+    const origin = req.nextUrl.origin
+    const result = await stripe.createTemplateCheckout({
+      customerId,
+      templateId: template.id,
+      templateTitle: template.title,
+      amountCents: template.priceCents,
+      successUrl: `${origin}/marketplace?purchased=1`,
+      cancelUrl:  `${origin}/marketplace/${template.id}`,
+    })
+
+    return NextResponse.redirect(result.url!)
+  }
+
+  // ── Subscription plan upgrade flow ─────────────────────────────────────────
   const plan = (req.nextUrl.searchParams.get('plan') ?? '').toUpperCase() as 'CREATOR' | 'PRO'
   if (!['CREATOR', 'PRO'].includes(plan)) {
     return NextResponse.json({ error: 'Invalid plan' }, { status: 400 })
@@ -26,7 +69,6 @@ export async function GET(req: NextRequest) {
 
   const customerId = await stripe.getOrCreateCustomer(user.id, user.email, user.stripeId)
 
-  // Persist the Stripe customer ID if we just created it
   if (!user.stripeId) {
     await db.user.update({ where: { id: user.id }, data: { stripeId: customerId } })
   }
