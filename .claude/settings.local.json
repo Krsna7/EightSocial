@@ -1,0 +1,48 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "Bash(npx ruflo@latest hive-mind init)",
+      "Bash(npx ruflo@latest hive-mind spawn \"Fix the Stripe checkout API route at apps/web/app/api/stripe/checkout/route.ts. Current behavior: only handles ?plan=creator|pro query param for subscription checkouts. Required: also handle ?template=<templateId> query param for one-time template purchases. When template param is present: 1. Look up the AgentTemplate by ID in the DB \\(select id, price, title\\) 2. Return 400 if template not found or price is 0 \\(free templates use clone flow, not checkout\\) 3. Create a Stripe one-time payment checkout session \\(not subscription\\) using stripe.createPaymentCheckout\\(\\) 4. Success URL: /marketplace?purchased=1, Cancel URL: /marketplace/<templateId>. Conventions: Auth check session?.user?.id already present keep it. DB client import { db } from '@eight/db'. Stripe client import { stripe } from '@eight/payments'. TypeScript strict run tsc --noEmit after changes. Never prisma migrate dev.\")",
+      "Bash(npx ruflo@latest hive-mind --help)",
+      "Bash(npx ruflo@latest hive-mind task --help)",
+      "Bash(npx ruflo@latest agent --help)",
+      "Bash(npx ruflo@latest --help)",
+      "Bash(npx ruflo@latest agent spawn --help)",
+      "Bash(npx ruflo@latest hive-mind spawn --help)",
+      "Bash(npx ruflo@latest guidance --help)",
+      "Bash(npx ruflo@latest config --help)",
+      "Bash(npx ruflo@latest guidance compile)",
+      "Bash(ls -la *.json)",
+      "Bash(npx ruflo@latest guidance status)",
+      "Bash(git checkout:*)",
+      "Bash(git merge:*)",
+      "Bash(git branch:*)",
+      "Bash(npx ruflo@latest swarm --help)",
+      "Bash(npx ruflo@latest swarm start --help)",
+      "Bash(npx ruflo@latest swarm init --help)",
+      "Bash(npx ruflo@latest swarm start -o \"test\" --help)",
+      "Bash(npx ruflo@latest swarm start -o \"test task\" -s development --claude)",
+      "Bash(npx ruflo@latest swarm start -o \"test\" -s development --strategy specialized --agents 6)",
+      "mcp__linear-server__list_teams",
+      "mcp__linear-server__list_projects",
+      "mcp__linear-server__list_documents",
+      "mcp__linear-server__create_document",
+      "Bash(cp /Users/krishnan/eight-social/.claude/skills/team1-build.md /Users/krishnan/eight-social/.claude/commands/team1-build.md)",
+      "Bash(cp /Users/krishnan/eight-social/.claude/skills/team2-review.md /Users/krishnan/eight-social/.claude/commands/team2-review.md)",
+      "Bash(cp /Users/krishnan/eight-social/.claude/skills/team-docs.md /Users/krishnan/eight-social/.claude/commands/team-docs.md)",
+      "Bash(cp /Users/krishnan/eight-social/.claude/skills/git-commit.md /Users/krishnan/eight-social/.claude/commands/git-commit.md)",
+      "Bash(ls /Users/krishnan/eight-social/.claude/commands/team*.md /Users/krishnan/eight-social/.claude/commands/git-commit.md)",
+      "mcp__linear-server__list_issues",
+      "mcp__linear-server__save_issue",
+      "Bash(grep -v '^$')",
+      "mcp__linear-server__get_document",
+      "mcp__linear-server__update_document",
+      "Bash(wc -l /Users/krishnan/eight-social/MEMORY.md /Users/krishnan/eight-social/MEMORY/*.md)"
+    ]
+  },
+  "enableAllProjectMcpServers": true,
+  "enabledMcpjsonServers": [
+    "claude-flow"
+  ]
+}

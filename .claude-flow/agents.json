@@ -1,0 +1,30 @@
+{
+  "agents": {
+    "hive-worker-1775473570778-zqlg": {
+      "agentId": "hive-worker-1775473570778-zqlg",
+      "agentType": "worker",
+      "status": "idle",
+      "health": 1,
+      "taskCount": 0,
+      "config": {
+        "role": "worker",
+        "hiveRole": "worker"
+      },
+      "createdAt": "2026-04-06T11:06:10.778Z",
+      "domain": "hive-mind"
+    },
+    "hive-worker-1775473739980-z93r": {
+      "agentId": "hive-worker-1775473739980-z93r",
+      "agentType": "worker",
+      "status": "idle",
+      "health": 1,
+      "taskCount": 0,
+      "config": {
+        "role": "worker",
+        "hiveRole": "worker"
+      },
+      "createdAt": "2026-04-06T11:08:59.980Z",
+      "domain": "hive-mind"
+    }
+  }
+}
