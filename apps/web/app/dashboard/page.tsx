@@ -13,6 +13,7 @@ import { DraftActions } from './DraftActions'
 import { PublishTemplateButton } from '@/components/PublishTemplateButton'
 import {
   Cpu, CheckCircle2, XCircle, Clock, Plus, ChevronRight, Pencil,
+  CreditCard, TrendingUp, Star,
 } from 'lucide-react'
 
 const TIER_LABELS = { ZERO: '0', ONE: '1', TWO: '2', THREE: '3' }
@@ -60,6 +61,26 @@ export default async function DashboardPage() {
   const userId = session.user.id
   const since24h = new Date(Date.now() - 24 * 60 * 60 * 1000)
   const since7d  = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)
+
+  const currentUser = await db.user.findUniqueOrThrow({
+    where: { id: userId },
+    select: { plan: true, subProvider: true, subPeriodEnd: true },
+  })
+
+  const ownedTemplates = await db.agentTemplate.findMany({
+    where: { creatorId: userId, isPublished: true },
+    select: {
+      id: true,
+      title: true,
+      cloneCount: true,
+      revenue: true,
+      priceCents: true,
+      _count: { select: { purchases: true } },
+    },
+    orderBy: { revenue: 'desc' },
+  })
+
+  const totalEarnings = ownedTemplates.reduce((sum, t) => sum + t.revenue, 0)
 
   const agents = await db.agent.findMany({
     where: { ownerId: userId },
@@ -162,6 +183,115 @@ export default async function DashboardPage() {
       </header>
 
       <div className="px-6 py-6 space-y-8">
+
+        {/* ── Plan status + Earnings row ─────────────────────────────── */}
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+
+          {/* Plan status card */}
+          <div
+            className="rounded-2xl p-5 space-y-4"
+            style={{ backgroundColor: '#1b1c1d' }}
+          >
+            <div className="flex items-center gap-2">
+              <CreditCard className="h-4 w-4" style={{ color: '#d0bcff' }} />
+              <p className="text-xs font-semibold uppercase tracking-widest font-data" style={{ color: '#343536' }}>
+                Subscription
+              </p>
+            </div>
+
+            <div className="flex items-end justify-between">
+              <div>
+                <p className="text-2xl font-black font-data" style={{ color: '#e3e2e3' }}>
+                  {currentUser.plan === 'FREE' ? 'Free' : currentUser.plan === 'CREATOR' ? 'Creator' : currentUser.plan === 'PRO' ? 'Pro' : 'Enterprise'}
+                </p>
+                {currentUser.subPeriodEnd ? (
+                  <p className="text-xs font-data mt-1" style={{ color: '#958ea0' }}>
+                    Renews {new Date(currentUser.subPeriodEnd).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                    {currentUser.subProvider ? ` · via ${currentUser.subProvider}` : ''}
+                  </p>
+                ) : (
+                  <p className="text-xs font-data mt-1" style={{ color: '#494454' }}>No active subscription</p>
+                )}
+              </div>
+
+              {currentUser.plan === 'FREE' && (
+                <Link
+                  href="/pricing"
+                  className="rounded-full px-3 py-1.5 text-xs font-semibold transition-opacity hover:opacity-80"
+                  style={{
+                    background: 'linear-gradient(135deg, #8B5CF6 0%, #6366F1 100%)',
+                    color: '#fff',
+                  }}
+                >
+                  Upgrade
+                </Link>
+              )}
+            </div>
+
+            {currentUser.plan !== 'FREE' && (
+              <div
+                className="rounded-xl px-3 py-2 flex items-center gap-2"
+                style={{ backgroundColor: '#121315' }}
+              >
+                <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: '#4ade80' }} />
+                <span className="text-xs font-data" style={{ color: '#4ade80' }}>Active</span>
+              </div>
+            )}
+          </div>
+
+          {/* Creator earnings card */}
+          <div
+            className="rounded-2xl p-5 space-y-4"
+            style={{ backgroundColor: '#1b1c1d' }}
+          >
+            <div className="flex items-center gap-2">
+              <TrendingUp className="h-4 w-4" style={{ color: '#d0bcff' }} />
+              <p className="text-xs font-semibold uppercase tracking-widest font-data" style={{ color: '#343536' }}>
+                Creator Earnings
+              </p>
+            </div>
+
+            <div>
+              <p className="text-2xl font-black font-data" style={{ color: '#e3e2e3' }}>
+                ${totalEarnings.toFixed(2)}
+              </p>
+              <p className="text-xs font-data mt-1" style={{ color: '#494454' }}>
+                {ownedTemplates.length} published template{ownedTemplates.length !== 1 ? 's' : ''}
+              </p>
+            </div>
+
+            {ownedTemplates.length > 0 ? (
+              <div className="space-y-2">
+                {ownedTemplates.slice(0, 3).map(t => (
+                  <div
+                    key={t.id}
+                    className="flex items-center justify-between rounded-xl px-3 py-2"
+                    style={{ backgroundColor: '#121315' }}
+                  >
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs font-medium truncate" style={{ color: '#cbc3d7' }}>{t.title}</p>
+                      <p className="text-[10px] font-data" style={{ color: '#494454' }}>
+                        {t.cloneCount} clone{t.cloneCount !== 1 ? 's' : ''} · {t._count.purchases} sale{t._count.purchases !== 1 ? 's' : ''}
+                      </p>
+                    </div>
+                    <span className="text-xs font-bold font-data ml-3 shrink-0" style={{ color: t.revenue > 0 ? '#4ade80' : '#494454' }}>
+                      ${t.revenue.toFixed(2)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <Link
+                href="/marketplace"
+                className="flex items-center gap-1.5 text-xs font-data transition-opacity hover:opacity-70"
+                style={{ color: '#d0bcff' }}
+              >
+                <Star className="h-3 w-3" />
+                Publish a template to earn
+              </Link>
+            )}
+          </div>
+        </div>
 
         {/* ── Agent grid ────────────────────────────────────────────────── */}
         <section>

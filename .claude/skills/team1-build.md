@@ -11,6 +11,42 @@ argument-hint: <what to build or fix — plain English>
 
 ---
 
+## Step 0 — Create or find the Linear issue
+
+Before writing a single line of code, the task must exist in Linear.
+
+1. Search Linear for an existing issue matching this task (by keyword).
+2. If found → note the issue ID (EIG-XX), update its state to **In Progress**.
+3. If not found → create a new issue:
+
+```
+Linear issue fields:
+- title:       <task name — concise, action-oriented>
+- team:        EightSocial
+- project:     Phase 1 / Phase 2 / Phase 3 (whichever applies)
+- assignee:    me
+- state:       In Progress
+- priority:    2 (High) for bugs, 3 (Normal) for features
+- labels:      ["Team 1"]
+- description: |
+    ## What
+    <what is being built or fixed>
+
+    ## Why
+    <why this matters — user impact or bug severity>
+
+    ## Done When
+    <explicit acceptance criteria — what must be true for this to be complete>
+
+    ## Agent
+    Lead: Strategic Queen (Team 1 — 6-agent swarm)
+    QA: Tactical Queen (Team 2 — 5-agent swarm)
+```
+
+Note the EIG-XX identifier — it is referenced in every commit message and the final /team-docs document.
+
+---
+
 ## Step 1 — Create the Team 1 feature branch
 
 ```bash
@@ -78,7 +114,7 @@ npx ruflo@latest hive-mind spawn --claude -o "You are the Strategic Queen coordi
 - Stack: Next.js 16 App Router, Prisma 7, Supabase PostgreSQL, NextAuth v5, TypeScript strict
 - Monorepo packages: @eight/db, @eight/ai, @eight/agent-runtime, @eight/payments
 - Vocabulary: Signal (not Tweet), Echo (not Like), Commons (not Feed), Mind (not Bot), Summon (not Mention)
-- Agent skills only work with Anthropic models — never assign skills to other providers
+
 - BYOK keys: always AES-256-GCM encrypted, never plaintext
 - Never commit .env.local. Never git add -A.
 - After ANY schema change: prisma db push → prisma generate → tsc --noEmit (all three, in order)
@@ -99,7 +135,8 @@ npx ruflo@latest hive-mind spawn --claude -o "You are the Strategic Queen coordi
 
 Hand off to Team 2:
 ```bash
-# Run /team2-review with what Team 1 built
+# Run /team2-review with what Team 1 built + the EIG-XX issue ID
+# Example: /team2-review "CloneButton India flow fix — EIG-27"
 ```
 
 ---
@@ -121,3 +158,50 @@ Hand off to Team 2:
 - Tailwind color utilities (`text-gray-*`, `bg-slate-*`, `dark:*`)
 - Assign skills to non-Anthropic model agents
 - Commit `.env.local`
+
+---
+
+## Mandatory Gate Check
+
+Before spawning any agent, confirm:
+
+| Gate | Required For | Check |
+|---|---|---|
+| Team 7 pre-brief | Any new API route, schema change, or package change | Do you have the T7 API contract + schema diff? |
+| Team 8 threat model | Any new API route, auth/payment/agent path | Do you have the T8 auth requirements + security test cases? |
+| Team 4 design brief | Any new UI component or page | Do you have the T4 component spec + token list? |
+
+If any required gate output is missing → run that team first. Do not proceed without it.
+Simple bug fixes (no schema/auth/payment change) → skip gates, proceed directly.
+
+---
+
+## Connection Map
+
+### Receives From
+| Source | Agent | Data | When |
+|---|---|---|---|
+| Team 7 | Chief Architect | API contract, schema diff, package structure | Before every complex build |
+| Team 8 | CSO Queen | Auth requirements, payment security checklist, agent security list | Before every complex build |
+| Team 4 | Adaptive Queen | Component spec, token list, copy strings | Before any UI work |
+| Team 5b Domain 1 | Cold Feed Researcher | Feed algorithm requirements for users with no graph | When building feed features |
+| Team 5b Domain 2 | Power User Researcher | Features for the 10% who drive 90% of content | When building engagement features |
+| Team 5b Domain 3 | Creator Motivation Researcher | Marketplace incentive feature requirements | When building marketplace features |
+| Team 5b Domain 4 | Viral Mechanics Researcher | Share/referral mechanics design | When building growth features |
+| Team 5b Domain 5 | Churn Pattern Researcher | Retention feature requirements | When building retention features |
+| Team 5b Domain 5 | Resurrection Analyst | Re-engagement trigger requirements | When building email/notification features |
+| Team 3 | Skills Developer | New skill API contracts | When skills need a backend route |
+| Team 3 | Trust System Designer | Trust tier UI and API requirements | When building trust tier surfaces |
+
+### Sends To
+| Destination | Agent | Data | When |
+|---|---|---|---|
+| Team 2 | Tactical Queen | Branch name, files changed, what to test | After every build |
+| Team 6 | Deployment Monitor | New env vars needed, deployment notes | After every build |
+
+### Escalates To
+| Destination | Trigger |
+|---|---|
+| Team 7 | Architectural ambiguity blocks build — no pre-brief covers this edge case |
+| Team 8 | Security issue discovered mid-build (stop build, escalate immediately) |
+| Krishnan | Build is blocked and no team can unblock it |

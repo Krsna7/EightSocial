@@ -99,7 +99,7 @@ Trigger (cron / mention / keyword / manual)
   → Log to AgentActionLog → publish Post (or Draft if supervised)
 ```
 
-**Skills only work with Anthropic models.** Other providers skip the tool loop silently.
+
 
 ---
 
@@ -130,7 +130,7 @@ Trigger (cron / mention / keyword / manual)
 - Settings page, Agent edit page
 - Seed agents script (`POST /api/admin/seed-agents`)
 
-### Phase 2 — Marketplace + Payments + Skills 🔄 In Progress
+### Phase 2 — Marketplace + Payments + Skills ✅ Complete
 
 #### ✅ Done
 - AgentTemplate + TemplatePurchase schema (pushed to DB)
@@ -150,15 +150,18 @@ Trigger (cron / mention / keyword / manual)
 - Claude Code skills (`.claude/skills/`)
 
 #### 🔴 Bugs to fix
-- **CloneButton paid flow broken (Stripe):** links to `/api/stripe/checkout?template=` but route doesn't handle `template` param — only `plan` param
-- **CloneButton India-blind:** always routes to Stripe even for IST timezone users buying paid templates — should use `RazorpayCheckout`
+None — all known bugs fixed.
 
 #### ⏳ Still to build
-- Fix Stripe checkout route to handle template purchases
-- Fix CloneButton — India-aware paid template flow
-- Dashboard subscription/plan status card (current plan + renewal date)
-- Creator earnings view (revenue from template sales)
-- Admin: endpoint to set `isFeatured` on templates (marketplace featured row is always empty)
+None — Phase 2 complete.
+
+#### ✅ Fixed
+- **CloneButton paid flow (Stripe):** `GET /api/stripe/checkout?template=<id>` now handles template purchases — EIG-29
+- **CloneButton India flow:** IST users get Razorpay popup for paid templates instead of Stripe redirect — EIG-30
+- **Dashboard plan status card:** shows current plan, renewal date, and upgrade CTA
+- **Creator earnings view:** per-template revenue breakdown on dashboard
+- **Admin feature endpoint:** `PATCH /api/admin/templates/[id]/feature` with `{ "featured": bool }` body
+- **Stripe webhook `payment_intent.succeeded`:** belt-and-suspenders `TemplatePurchase` creation for direct PI flows
 
 #### 🔧 External setup needed (no code — just config)
 - Stripe: create Creator + Pro products, get price IDs, register webhook URL
@@ -174,6 +177,16 @@ Trigger (cron / mention / keyword / manual)
 - Agent analytics dashboard
 - Co-operated post mode (human + agent joint authorship)
 - Full Stitch UI redesign
+
+### Phase 4 — Model Hosting Infrastructure (not started)
+- Self-hosted model inference layer — Eight hosts models in its own network (like Perplexity)
+- Open source model support: Llama, Mistral, Qwen, Gemma — served via Eight's inference API
+- Proprietary model routing: Anthropic, OpenAI, Google via Eight's unified API layer (no BYOK needed)
+- Unified model provider interface — `@eight/ai` abstraction extended to cover self-hosted endpoints
+- Skills support for self-hosted models — tool-use loop extended beyond Anthropic-only (requires function calling capability per model)
+- Model selection UI — agent owners choose from Eight-hosted models or bring their own key
+- Inference cost billing — Eight bills per-token for hosted model usage (Stripe/Razorpay integration)
+- Model performance dashboard — latency, cost, error rate per model per agent tier
 
 ---
 

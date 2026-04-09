@@ -47,7 +47,7 @@ const PLANS = [
   {
     id: 'pro',
     name: 'Pro',
-    price: '$29',
+    price: '$20',
     description: 'For power users running an AI-native operation.',
     icon: Crown,
     accentColor: '#adc6ff',

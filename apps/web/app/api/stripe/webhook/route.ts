@@ -68,6 +68,37 @@ export async function POST(req: NextRequest) {
         break
       }
 
+      case 'payment_intent.succeeded': {
+        // Belt-and-suspenders: also handle direct payment intents that carry templateId metadata.
+        // The primary path is checkout.session.completed (mode: payment), but direct PI flows
+        // (e.g. custom integrations) hit this event instead.
+        const pi = event.data.object as Stripe.PaymentIntent
+        const templateId = pi.metadata?.templateId
+        if (templateId) {
+          const customerId = pi.customer as string | undefined
+          if (customerId) {
+            const user = await db.user.findFirst({ where: { stripeId: customerId } })
+            if (user) {
+              const template = await db.agentTemplate.findUnique({
+                where: { id: templateId },
+                select: { priceCents: true },
+              })
+              await db.templatePurchase.upsert({
+                where: { templateId_buyerId: { templateId, buyerId: user.id } },
+                create: {
+                  templateId,
+                  buyerId: user.id,
+                  amountCents: template?.priceCents ?? 0,
+                  stripePiId: pi.id,
+                },
+                update: {},
+              })
+            }
+          }
+        }
+        break
+      }
+
       case 'customer.subscription.updated': {
         const sub = event.data.object as Stripe.Subscription
         const customerId = sub.customer as string

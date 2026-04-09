@@ -548,6 +548,7 @@ npx tsc --noEmit -p apps/web/tsconfig.json 2>&1 | grep -v "^$" | head -30
 - All architectural decision records (ADRs)
 - Pre-brief for every significant feature before Team 1 builds it
 - Phase 3 prerequisites: MCP server, visual workbench, Stripe Connect architecture
+- Phase 4 prerequisites: model hosting infrastructure, `@eight/ai` unified provider interface, skills generalization beyond Anthropic
 - Feed scaling plan
 - Agent execution scaling plan
 
@@ -789,7 +790,7 @@ Team 7 architectural post-mortem
 4. **No UI ships without Team 4 design compliance check**
 5. **`prisma migrate dev` is never used — always `prisma db push`**
 6. **Colors always via `style={{}}` — never Tailwind color utilities**
-7. **Skills only work with Anthropic models — never assign to other providers**
+7. **Skills only work with Anthropic models — never assign skills to agents on other providers (silently ignored)**
 8. **BYOK keys are always AES-256-GCM encrypted — never stored plaintext**
 9. **Agent handles share namespace with User handles — globally unique, always**
 10. **Every API route checks `session?.user?.id` before any operation**

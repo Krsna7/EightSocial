@@ -72,7 +72,7 @@ Team 1 just completed: <WHAT_TEAM1_BUILT>
 - Auth import: import { auth } from '@/auth'
 - Payment imports: import { stripe } from '@eight/payments' or import { razorpay } from '@eight/payments'
 - Never commit .env.local — grep staged files for .env.local presence
-- agent skills only work with Anthropic models
+
 
 === FINAL REPORT FORMAT (required) ===
 
@@ -97,6 +97,21 @@ If BLOCKED:
 ## Step 3 — After Team 2 verdict
 
 **If APPROVED:**
+
+Step 3a — Close the Linear issue:
+```
+Update the EIG-XX issue:
+- state: Done
+- Add a comment: "Team 2 approved. Merged to master. [link to /team-docs document]"
+```
+
+Step 3b — Document (mandatory for major features, no exceptions):
+```bash
+# Run /team-docs before merging
+# Pass: the major feature name + EIG-XX + all related minor changes Team 1 touched
+```
+
+Step 3c — Merge to master:
 ```bash
 git checkout master
 git merge feat/<branch-name>
@@ -126,3 +141,30 @@ git push origin --delete feat/<branch-name>
 - Missing auth guard on any API route = automatic BLOCKED
 - Stripe/Razorpay webhook without signature verification = automatic BLOCKED
 - Any Tailwind color utility in a new component = BLOCKED
+
+---
+
+## Connection Map
+
+### Receives From
+| Source | Agent | Data | When |
+|---|---|---|---|
+| Team 1 | Strategic Queen | Branch name, files changed, summary of what was built | Every review |
+| Team 8 | CSO Queen | Security test cases list (numbered) | Every review — use this list, do not re-derive |
+| Team 4 | Adaptive Queen | Design compliance checklist | Every review with UI changes |
+| Team 3 | Agent Safety Specialist | Agent execution safety test cases | When agent execution paths were touched |
+
+### Sends To
+| Destination | Agent | Data | When |
+|---|---|---|---|
+| Team 1 | Strategic Queen | Bug report: file + line + what must be fixed | If BLOCKED |
+| Krishnan | Direct | Risk flag: severity + blast radius | If HIGH severity issue found |
+
+### Escalates To (explicit triggers — not ad hoc)
+| Destination | Trigger | What to Pass |
+|---|---|---|
+| Team 8: API Security Auditor | Auth gap, missing input validation, or exposed error stack beyond PR-level — root cause unclear | Route path + grep evidence + what was expected vs. found |
+| Team 8: Payment Security Specialist | Payment edge case that is ambiguous — not clearly a bug, possibly a security flaw | Payment route + scenario + what T2 observed |
+| Team 7 | Bug root cause appears architectural (not a code mistake — a structural problem) | Reproduction steps + hypothesis |
+
+**Escalation rule:** Escalate only when the issue exceeds T2's scope. A missing `session?.user?.id` is a T1 fix, not a T8 escalation. An auth bypass that still passes with a valid session token is a T8 escalation.
