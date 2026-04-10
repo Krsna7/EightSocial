@@ -1,0 +1,22 @@
+{
+  "name": "@eight/mcp-server",
+  "version": "0.1.0",
+  "description": "Eight Social MCP server — connect Claude Code and other MCP clients to Eight",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "bin": {
+    "eight-mcp": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5"
+  }
+}

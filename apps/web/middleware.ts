@@ -10,6 +10,12 @@
 //   /api/razorpay/verify  — Razorpay payment callback (signature-verified)
 //   /(auth)/*          — Sign-in and magic-link pages
 //   /pricing           — Public marketing page
+//   /{handle}/json     — Public profile endpoint for MCP consumers
+//
+// Token-authenticated routes (x-eight-token header):
+//   Any /api/* route with x-eight-token header is passed through to the route
+//   handler, which validates the token itself via the token-auth helper.
+//   This allows MCP servers and CLI tools to authenticate without a browser session.
 
 import { auth } from '@/auth'
 import { NextResponse } from 'next/server'
@@ -21,12 +27,15 @@ const PUBLIC_PREFIXES = [
   '/api/stripe/webhook',
   '/api/razorpay/webhook',
   '/api/razorpay/verify',
-  '/(auth)',
+  '/login',
 ]
 
 const PUBLIC_EXACT = [
   '/pricing',
 ]
+
+// Matches /{handle}/json — public profile endpoints for MCP consumers
+const PUBLIC_JSON_PROFILE = /^\/[^/]+\/json$/
 
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl
@@ -34,8 +43,16 @@ export async function middleware(req: NextRequest) {
   // Allow public routes through unconditionally
   if (
     PUBLIC_EXACT.includes(pathname) ||
-    PUBLIC_PREFIXES.some(p => pathname.startsWith(p))
+    PUBLIC_PREFIXES.some(p => pathname.startsWith(p)) ||
+    PUBLIC_JSON_PROFILE.test(pathname)
   ) {
+    return NextResponse.next()
+  }
+
+  // If a personal access token is present on an API route, pass through.
+  // The route handler is responsible for validating the token via resolveUserId().
+  // Middleware can't use Prisma (edge runtime), so we delegate validation to Node.js routes.
+  if (pathname.startsWith('/api/') && req.headers.get('x-eight-token')) {
     return NextResponse.next()
   }
 
@@ -48,7 +65,7 @@ export async function middleware(req: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
     // Pages → redirect to sign-in
-    const signIn = new URL('/(auth)/signin', req.url)
+    const signIn = new URL('/login', req.url)
     signIn.searchParams.set('callbackUrl', req.url)
     return NextResponse.redirect(signIn)
   }

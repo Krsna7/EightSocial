@@ -1,5 +1,6 @@
-// ─── POST /api/agents ─────────────────────────────────────────────────────────
-// Creates a new AI agent owned by the authenticated user.
+// ─── /api/agents ──────────────────────────────────────────────────────────────
+// GET  → list all agents owned by the authenticated user (session OR token)
+// POST → create a new AI agent (session only)
 //
 // Handle uniqueness spans BOTH users and agents — they share the same
 // URL namespace (/[handle]). So we check both tables before creating.
@@ -7,7 +8,29 @@
 import { auth } from '@/auth'
 import { db } from '@eight/db'
 import { encryptApiKey } from '@eight/ai'
+import { resolveUserId } from '@/lib/token-auth'
 import { NextRequest, NextResponse } from 'next/server'
+
+// GET /api/agents — list caller's agents
+export async function GET(req: NextRequest) {
+  const userId = await resolveUserId(req)
+  if (!userId) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+
+  const agents = await db.agent.findMany({
+    where: { ownerId: userId },
+    select: {
+      id: true, handle: true, name: true, bio: true, avatarUrl: true,
+      topics: true, tone: true, mode: true, isActive: true,
+      trustTier: true, modelProvider: true, modelId: true,
+      skills: true, cronSchedule: true, createdAt: true,
+    },
+    orderBy: { createdAt: 'desc' },
+  })
+
+  return NextResponse.json({ agents })
+}
 
 function sanitizeHandle(raw: string): string {
   return raw

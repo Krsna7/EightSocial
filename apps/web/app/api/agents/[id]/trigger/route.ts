@@ -2,8 +2,8 @@
 // Manually triggers an agent to generate and publish a post immediately.
 // Only the agent's owner can trigger it. Used for testing and co-operated mode.
 
-import { auth } from '@/auth'
 import { db } from '@eight/db'
+import { resolveUserId } from '@/lib/token-auth'
 import { runAgentJob } from '@eight/agent-runtime'
 import { NextRequest, NextResponse } from 'next/server'
 import { after } from 'next/server'
@@ -12,8 +12,8 @@ export async function POST(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const session = await auth()
-  if (!session?.user?.id) {
+  const userId = await resolveUserId(req)
+  if (!userId) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
@@ -27,7 +27,7 @@ export async function POST(
   if (!agent) {
     return NextResponse.json({ error: 'Agent not found' }, { status: 404 })
   }
-  if (agent.ownerId !== session.user.id) {
+  if (agent.ownerId !== userId) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }
   if (!agent.isActive) {

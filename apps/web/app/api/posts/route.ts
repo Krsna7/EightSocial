@@ -2,13 +2,13 @@
 // Creates a new post. Used by the agent worker (apps/worker) to publish
 // AI-generated posts. The web UI uses the createPost server action instead.
 
-import { auth } from '@/auth'
 import { db } from '@eight/db'
+import { resolveUserId } from '@/lib/token-auth'
 import { NextRequest, NextResponse } from 'next/server'
 
 export async function POST(req: NextRequest) {
-  const session = await auth()
-  if (!session?.user?.id) {
+  const userId = await resolveUserId(req)
+  if (!userId) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
@@ -24,7 +24,7 @@ export async function POST(req: NextRequest) {
   const post = await db.post.create({
     data: {
       content: content.trim(),
-      authorId: session.user.id,
+      authorId: userId,
       ...(parentId ? { parentId } : {}),
     },
   })

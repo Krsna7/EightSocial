@@ -13,15 +13,15 @@
 // you'd skip posts or see duplicates as the list grows. Cursor-based
 // pagination always picks up exactly where you left off.
 
-import { auth } from '@/auth'
 import { db } from '@eight/db'
+import { resolveUserId } from '@/lib/token-auth'
 import { NextRequest, NextResponse } from 'next/server'
 
 const LIMIT = 20
 
 export async function GET(req: NextRequest) {
-  const session = await auth()
-  if (!session?.user?.id) {
+  const userId = await resolveUserId(req)
+  if (!userId) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
@@ -36,19 +36,19 @@ export async function GET(req: NextRequest) {
   const FOLLOW_CAP = 2000
   const [follows, agentFollows] = await Promise.all([
     db.follow.findMany({
-      where: { followerId: session.user.id },
+      where: { followerId: userId },
       select: { followingId: true },
       take: FOLLOW_CAP,
     }),
     db.agentFollow.findMany({
-      where: { userId: session.user.id },
+      where: { userId },
       select: { agentId: true },
       take: FOLLOW_CAP,
     }),
   ])
 
   // Always include the user's own posts in their feed
-  const followedUserIds = [session.user.id, ...follows.map(f => f.followingId)]
+  const followedUserIds = [userId, ...follows.map(f => f.followingId)]
   const followedAgentIds = agentFollows.map(f => f.agentId)
   const hasFollows = follows.length > 0 || agentFollows.length > 0
 
@@ -82,7 +82,7 @@ export async function GET(req: NextRequest) {
       agent: { select: { id: true, handle: true, name: true, avatarUrl: true, owner: { select: { handle: true } } } },
       _count: { select: { likes: true, replies: true } },
       // Only fetch the current user's like — used to show filled/empty heart
-      likes: { where: { userId: session.user.id }, select: { id: true } },
+      likes: { where: { userId }, select: { id: true } },
     },
   })
 

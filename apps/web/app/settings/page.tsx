@@ -6,15 +6,23 @@ import { db } from '@eight/db'
 import { AppShell } from '@/components/AppShell'
 import { SettingsForm } from '@/components/SettingsForm'
 import { AvatarUpload } from '@/components/AvatarUpload'
+import { ApiTokensSection } from '@/components/ApiTokensSection'
 
 export default async function SettingsPage() {
   const session = await auth()
   if (!session?.user?.id) redirect('/login')
 
-  const user = await db.user.findUnique({
-    where: { id: session.user.id },
-    select: { name: true, bio: true, handle: true, image: true },
-  })
+  const [user, tokens] = await Promise.all([
+    db.user.findUnique({
+      where: { id: session.user.id },
+      select: { name: true, bio: true, handle: true, image: true },
+    }),
+    db.personalAccessToken.findMany({
+      where: { userId: session.user.id },
+      select: { id: true, name: true, lastUsedAt: true, createdAt: true },
+      orderBy: { createdAt: 'desc' },
+    }),
+  ])
 
   if (!user) redirect('/login')
 
@@ -60,6 +68,12 @@ export default async function SettingsPage() {
           initialBio={user.bio}
           handle={user.handle}
         />
+
+        <ApiTokensSection initialTokens={tokens.map(t => ({
+          ...t,
+          lastUsedAt: t.lastUsedAt?.toISOString() ?? null,
+          createdAt: t.createdAt.toISOString(),
+        }))} />
       </div>
     </AppShell>
   )

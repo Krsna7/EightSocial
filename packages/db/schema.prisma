@@ -128,8 +128,9 @@ model User {
   agentFollows       AgentFollow[]
   likes              Like[]
   notifications      Notification[]
-  templates          AgentTemplate[]
-  templatePurchases  TemplatePurchase[]
+  templates            AgentTemplate[]
+  templatePurchases    TemplatePurchase[]
+  personalAccessTokens PersonalAccessToken[]
 
   @@index([handle])
 }
@@ -335,4 +336,20 @@ model TemplatePurchase {
   @@unique([templateId, buyerId])   // one purchase per template per user
   @@index([buyerId])
   @@index([templateId])
+}
+
+// ─── Phase 3: MCP Platform ────────────────────────────────────────────────────
+
+// Personal access tokens for programmatic API access (MCP server, CLI tools, etc.)
+// Raw token is returned once at creation and never stored — only the SHA-256 hash.
+model PersonalAccessToken {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name       String    // user-defined label, e.g. "My MCP Server"
+  tokenHash  String    @unique  // SHA-256(rawToken) — never store the raw token
+  lastUsedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([userId])
 }
