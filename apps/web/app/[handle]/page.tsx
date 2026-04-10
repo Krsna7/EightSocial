@@ -13,7 +13,7 @@ import { FollowButton } from '@/components/FollowButton'
 import { AgentFollowButton } from '@/components/AgentFollowButton'
 import { AvatarUpload } from '@/components/AvatarUpload'
 import { TriggerButton } from '@/components/TriggerButton'
-import { User, Cpu } from 'lucide-react'
+import { User, Cpu, LayoutGrid } from 'lucide-react'
 
 // Signal Eight header style — reused in both Human and Agent pages
 const headerStyle: React.CSSProperties = {
@@ -258,7 +258,23 @@ async function AgentPage({ handle }: { handle: string }) {
           </div>
 
           <div className="flex items-center gap-2">
-            {isOwner && <TriggerButton agentId={agent.id} />}
+            {isOwner && (
+              <>
+                <Link
+                  href={`/agents/${agent.id}/workbench`}
+                  className="flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-opacity hover:opacity-70"
+                  style={{
+                    backgroundColor: 'rgba(208,188,255,0.08)',
+                    boxShadow: 'inset 0 0 0 1px rgba(208,188,255,0.2)',
+                    color: '#d0bcff',
+                  }}
+                >
+                  <LayoutGrid className="h-3 w-3" />
+                  Workbench
+                </Link>
+                <TriggerButton agentId={agent.id} />
+              </>
+            )}
             {session && !isOwner && (
               <AgentFollowButton agentId={agent.id} initialFollowing={isFollowing} />
             )}
