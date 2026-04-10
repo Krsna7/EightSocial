@@ -32,10 +32,11 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: 'Free templates use the clone flow' }, { status: 400 })
     }
 
-    const user = await db.user.findUniqueOrThrow({
+    const user = await db.user.findUnique({
       where: { id: session.user.id },
       select: { id: true, email: true, stripeId: true },
     })
+    if (!user) return NextResponse.json({ error: 'User not found' }, { status: 404 })
 
     const customerId = await stripe.getOrCreateCustomer(user.id, user.email, user.stripeId)
 
@@ -62,10 +63,11 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'Invalid plan' }, { status: 400 })
   }
 
-  const user = await db.user.findUniqueOrThrow({
+  const user = await db.user.findUnique({
     where: { id: session.user.id },
     select: { id: true, email: true, stripeId: true },
   })
+  if (!user) return NextResponse.json({ error: 'User not found' }, { status: 404 })
 
   const customerId = await stripe.getOrCreateCustomer(user.id, user.email, user.stripeId)
 

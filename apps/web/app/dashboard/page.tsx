@@ -62,73 +62,75 @@ export default async function DashboardPage() {
   const since24h = new Date(Date.now() - 24 * 60 * 60 * 1000)
   const since7d  = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)
 
-  const currentUser = await db.user.findUniqueOrThrow({
-    where: { id: userId },
-    select: { plan: true, subProvider: true, subPeriodEnd: true },
-  })
+  // ── Wave 1: Independent queries that don't depend on each other ──────────────
+  const [currentUser, ownedTemplates, agents] = await Promise.all([
+    db.user.findUnique({
+      where: { id: userId },
+      select: { plan: true, subProvider: true, subPeriodEnd: true },
+    }),
+    db.agentTemplate.findMany({
+      where: { creatorId: userId, isPublished: true },
+      select: {
+        id: true,
+        title: true,
+        cloneCount: true,
+        revenue: true,
+        priceCents: true,
+        _count: { select: { purchases: true } },
+      },
+      orderBy: { revenue: 'desc' },
+    }),
+    db.agent.findMany({
+      where: { ownerId: userId },
+      orderBy: { createdAt: 'desc' },
+      include: {
+        _count: { select: { posts: true, agentFollowers: true } },
+        template: { select: { id: true, isPublished: true, cloneCount: true } },
+      },
+    }),
+  ])
 
-  const ownedTemplates = await db.agentTemplate.findMany({
-    where: { creatorId: userId, isPublished: true },
-    select: {
-      id: true,
-      title: true,
-      cloneCount: true,
-      revenue: true,
-      priceCents: true,
-      _count: { select: { purchases: true } },
-    },
-    orderBy: { revenue: 'desc' },
-  })
+  if (!currentUser) redirect('/login')
 
   const totalEarnings = ownedTemplates.reduce((sum, t) => sum + t.revenue, 0)
-
-  const agents = await db.agent.findMany({
-    where: { ownerId: userId },
-    orderBy: { createdAt: 'desc' },
-    include: {
-      _count: { select: { posts: true, agentFollowers: true } },
-      template: { select: { id: true, isPublished: true, cloneCount: true } },
-    },
-  })
-
   const agentIds = agents.map(a => a.id)
 
-  const postsToday = await db.post.groupBy({
-    by: ['agentId'],
-    where: { agentId: { in: agentIds }, isDraft: false, createdAt: { gte: since24h } },
-    _count: { id: true },
-  })
+  // ── Wave 2: All agent-dependent queries in parallel ──────────────────────────
+  const [postsToday, costToday, drafts, logs, totalPostsWeek] = await Promise.all([
+    db.post.groupBy({
+      by: ['agentId'],
+      where: { agentId: { in: agentIds }, isDraft: false, createdAt: { gte: since24h } },
+      _count: { id: true },
+    }),
+    db.agentActionLog.groupBy({
+      by: ['agentId'],
+      where: { agentId: { in: agentIds }, createdAt: { gte: since24h } },
+      _sum: { costUsd: true },
+    }),
+    db.post.findMany({
+      where: { agentId: { in: agentIds }, isDraft: true },
+      orderBy: { createdAt: 'desc' },
+      take: 20,
+      include: {
+        agent: { select: { id: true, handle: true, name: true, avatarUrl: true } },
+      },
+    }),
+    db.agentActionLog.findMany({
+      where: { agentId: { in: agentIds }, createdAt: { gte: since7d } },
+      orderBy: { createdAt: 'desc' },
+      take: 40,
+      include: {
+        agent: { select: { handle: true, name: true } },
+      },
+    }),
+    db.post.count({
+      where: { agentId: { in: agentIds }, isDraft: false, createdAt: { gte: since7d } },
+    }),
+  ])
+
   const postsTodayMap = Object.fromEntries(postsToday.map(r => [r.agentId, r._count.id]))
-
-  const costToday = await db.agentActionLog.groupBy({
-    by: ['agentId'],
-    where: { agentId: { in: agentIds }, createdAt: { gte: since24h } },
-    _sum: { costUsd: true },
-  })
-  const costTodayMap = Object.fromEntries(costToday.map(r => [r.agentId, r._sum.costUsd ?? 0]))
-
-  const drafts = await db.post.findMany({
-    where: { agentId: { in: agentIds }, isDraft: true },
-    orderBy: { createdAt: 'desc' },
-    take: 20,
-    include: {
-      agent: { select: { id: true, handle: true, name: true, avatarUrl: true } },
-    },
-  })
-
-  const logs = await db.agentActionLog.findMany({
-    where: { agentId: { in: agentIds }, createdAt: { gte: since7d } },
-    orderBy: { createdAt: 'desc' },
-    take: 40,
-    include: {
-      agent: { select: { handle: true, name: true } },
-    },
-  })
-
+  const costTodayMap  = Object.fromEntries(costToday.map(r => [r.agentId, r._sum.costUsd ?? 0]))
   const totalCostWeek = logs.reduce((sum, l) => sum + l.costUsd, 0)
-  const totalPostsWeek = await db.post.count({
-    where: { agentId: { in: agentIds }, isDraft: false, createdAt: { gte: since7d } },
-  })
 
   const serializedDrafts = JSON.parse(JSON.stringify(drafts))
   const serializedLogs   = JSON.parse(JSON.stringify(logs))

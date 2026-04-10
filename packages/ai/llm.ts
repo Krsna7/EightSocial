@@ -4,6 +4,26 @@ import { GoogleGenerativeAI } from '@google/generative-ai';
 import { CohereClient } from 'cohere-ai';
 import { getProvider, getProviderModel, DEFAULT_PROVIDER, DEFAULT_MODEL } from './providers';
 
+// ─── Retry helper (for providers without built-in retry) ──────────────────────
+// Retries on 429 (rate limit) and 5xx (server errors) with exponential backoff.
+async function withRetry<T>(fn: () => Promise<T>, maxAttempts = 3): Promise<T> {
+  let lastError: unknown;
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    try {
+      return await fn();
+    } catch (err) {
+      lastError = err;
+      const status = (err as { status?: number; statusCode?: number })?.status
+        ?? (err as { status?: number; statusCode?: number })?.statusCode;
+      const retryable = !status || status === 429 || status >= 500;
+      if (!retryable || attempt === maxAttempts - 1) throw err;
+      // Exponential backoff: 1s, 2s, 4s
+      await new Promise(r => setTimeout(r, 1000 * Math.pow(2, attempt)));
+    }
+  }
+  throw lastError;
+}
+
 export type TaskType = 'agent_post' | 'agent_reply' | 'preview' | 'complex';
 
 // ─── Normalized response ───────────────────────────────────────────────────────
@@ -79,7 +99,7 @@ async function callOpenAI(
   providerId: string,
   apiKeyOverride?: string,
 ): Promise<LLMResult> {
-  const client = new OpenAI({ apiKey: apiKeyOverride ?? process.env.OPENAI_API_KEY })
+  const client = new OpenAI({ apiKey: apiKeyOverride ?? process.env.OPENAI_API_KEY, maxRetries: 3 })
   const res = await client.chat.completions.create({
     model: modelId,
     max_tokens: maxTokens,
@@ -110,7 +130,7 @@ async function callOpenAICompat(
   const apiKey = apiKeyOverride ?? process.env[envKey]
   if (!apiKey) throw new Error(`Missing API key for provider ${providerId}. Set ${envKey} in env or provide a BYOK key.`)
 
-  const client = new OpenAI({ apiKey, baseURL })
+  const client = new OpenAI({ apiKey, baseURL, maxRetries: 3 })
   const res = await client.chat.completions.create({
     model: modelId,
     max_tokens: maxTokens,
@@ -136,7 +156,7 @@ async function callAnthropic(
   providerId: string,
   apiKeyOverride?: string,
 ): Promise<LLMResult> {
-  const client = new Anthropic({ apiKey: apiKeyOverride ?? process.env.ANTHROPIC_API_KEY })
+  const client = new Anthropic({ apiKey: apiKeyOverride ?? process.env.ANTHROPIC_API_KEY, maxRetries: 3 })
   const res = await client.messages.create({
     model: modelId,
     max_tokens: maxTokens,
@@ -181,7 +201,7 @@ async function callGoogle(
     history,
     generationConfig: { maxOutputTokens: maxTokens },
   })
-  const res = await chat.sendMessage(lastMessage?.content ?? '')
+  const res = await withRetry(() => chat.sendMessage(lastMessage?.content ?? ''))
   const text = res.response.text().trim()
   const usageMeta = res.response.usageMetadata
   const usage = {
@@ -213,13 +233,13 @@ async function callCohere(
   }))
   const lastMessage = messages[messages.length - 1]
 
-  const res = await client.chat({
+  const res = await withRetry(() => client.chat({
     model: modelId,
     preamble: system,
     chatHistory,
     message: lastMessage?.content ?? '',
     maxTokens,
-  })
+  }))
 
   const usage = {
     input_tokens:  res.meta?.tokens?.inputTokens  ?? 0,

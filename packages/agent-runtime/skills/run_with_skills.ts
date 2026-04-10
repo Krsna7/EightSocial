@@ -51,7 +51,7 @@ export async function runWithSkills(opts: RunWithSkillsOptions): Promise<RunWith
   } = opts
 
   const skills = getSkills(skillNames)
-  const client = new Anthropic({ apiKey: apiKeyOverride ?? process.env.ANTHROPIC_API_KEY })
+  const client = new Anthropic({ apiKey: apiKeyOverride ?? process.env.ANTHROPIC_API_KEY, maxRetries: 3 })
 
   // Convert our message format to Anthropic's format
   // Anthropic expects alternating user/assistant, starting with user

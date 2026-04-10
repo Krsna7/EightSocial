@@ -26,18 +26,28 @@ export async function POST(req: NextRequest) {
       case 'subscription.activated':
       case 'subscription.charged': {
         const sub = body.payload?.subscription?.entity
-        const notes = sub?.notes ?? {}
-        const userId = notes.userId as string | undefined
-        if (!userId) break
+        if (!sub?.id) break
 
-        const planNote = (notes.plan ?? '') as string
+        // Primary: find user by the subscription ID we stored when creating the subscription.
+        // Fallback: use notes.userId set during subscription creation.
+        // Never trust notes alone — always verify against our DB record.
+        let user = await db.user.findFirst({ where: { subId: sub.id } })
+        if (!user) {
+          const notesUserId = sub?.notes?.userId as string | undefined
+          if (!notesUserId) break
+          user = await db.user.findUnique({ where: { id: notesUserId } }) ?? null
+          // Only trust notes.userId if the subscription matches what we stored
+          if (!user || (user.subId && user.subId !== sub.id)) break
+        }
+
+        const planNote = (sub?.notes?.plan ?? '') as string
         const plan = planNote.toUpperCase() === 'PRO' ? 'PRO' : 'CREATOR'
         const periodEnd = sub.current_end
           ? new Date(sub.current_end * 1000)
           : null
 
         await db.user.update({
-          where: { id: userId },
+          where: { id: user.id },
           data: {
             plan,
             subProvider: 'razorpay',
@@ -51,12 +61,14 @@ export async function POST(req: NextRequest) {
       case 'subscription.cancelled':
       case 'subscription.expired': {
         const sub = body.payload?.subscription?.entity
-        const notes = sub?.notes ?? {}
-        const userId = notes.userId as string | undefined
-        if (!userId) break
+        if (!sub?.id) break
+
+        // Find user by stored subId — don't trust notes for destructive actions
+        const user = await db.user.findFirst({ where: { subId: sub.id } })
+        if (!user) break
 
         await db.user.update({
-          where: { id: userId },
+          where: { id: user.id },
           data: { plan: 'FREE', subId: null, subProvider: null, subPeriodEnd: null },
         })
         break

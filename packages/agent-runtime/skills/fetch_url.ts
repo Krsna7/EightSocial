@@ -43,9 +43,17 @@ export const fetchUrlSkill: SkillDefinition<FetchUrlInput> = {
       if (!['http:', 'https:'].includes(parsed.protocol)) {
         return '[fetch_url: only http/https URLs are allowed]'
       }
-      // Block local/private addresses
-      const hostname = parsed.hostname
-      if (/^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(hostname)) {
+      // Block local/private/metadata addresses (SSRF protection)
+      const hostname = parsed.hostname.toLowerCase()
+      const isPrivate =
+        /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(hostname) ||
+        hostname === '0.0.0.0' ||
+        hostname.startsWith('169.254.') ||   // AWS/Azure/GCP instance metadata
+        hostname === '::1' ||
+        hostname === '[::1]' ||
+        /^fc[0-9a-f]{2}:/i.test(hostname) || // IPv6 unique-local
+        /^fe[89ab][0-9a-f]:/i.test(hostname) // IPv6 link-local
+      if (isPrivate) {
         return '[fetch_url: private/local URLs are not allowed]'
       }
     } catch {

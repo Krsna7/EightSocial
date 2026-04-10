@@ -1,5 +1,5 @@
 # MEMORY — Architecture and Tech Stack
-<!-- Last verified: 2026-04-09 | Source: direct file inspection of monorepo structure, providers.ts, schema.prisma -->
+<!-- Last verified: 2026-04-10 | Source: direct file inspection of monorepo structure, MCP deployment, CLAUDE.md -->
 
 ---
 
@@ -59,7 +59,13 @@ eight-social/                        root — npm workspaces, turbo.json
 │       ├── razorpay.ts              createSubscription(), createTemplateOrder(), verifyPaymentSignature(), verifySubscriptionSignature(), verifyWebhookSignature()
 │       └── index.ts                 Exports: `stripe` namespace, `razorpay` namespace, resolveProvider(), usdCentsToInrPaise()
 ├── .claude/
-│   └── skills/                      Claude Code skills (see Skills section below)
+│   ├── CLAUDE.md                    Project context (global scope)
+│   ├── mcp.json                     MCP server registration (stitch, gpt-researcher, notebooklm)
+│   ├── settings.json                MCP tool permissions whitelist
+│   ├── skills/                      Claude Code skills (see Skills section below)
+│   ├── teams/                       Team configurations (team5-growth.json, team5b-research.json)
+│   ├── mcp-servers/                 Python MCP server wrappers (gpt-researcher-server.py, notebooklm-server.py)
+│   └── mcp-setup.md                 MCP integration setup guide + troubleshooting
 ├── CLAUDE.md                        Project context for Claude (always read)
 ├── TEAMS.md                         AI team structure + work flows
 ├── MEMORY.md                        Index + quick reference (entry point)
@@ -205,6 +211,7 @@ eight-social/                        root — npm workspaces, turbo.json
 
 | File | Purpose |
 |---|---|
+| **Core Skills** | |
 | `prisma-change.md` | Skill for schema changes — runs all 3 commands in order |
 | `prisma-REFERENCE.md` | Prisma reference patterns for this codebase |
 | `new-component.md` | Skill for building new UI components — includes all design tokens |
@@ -217,8 +224,10 @@ eight-social/                        root — npm workspaces, turbo.json
 | `git-push.md` | Git commit workflow for this project |
 | `git-commit.md` | Commit message conventions |
 | `flow-router.md` | Routes tasks to the correct team |
-| `team1-build.md` through `team8-security.md` | Per-team skill files |
 | `team-docs.md` | Creates functional design documents |
+| **Team Skills** | |
+| `team5-growth.md` | Research & growth team — GPT Researcher + NotebookLM workflow |
+| `team5b-research.md` | Deep research team — network effects, trust, competitive intelligence |
 
 ---
 

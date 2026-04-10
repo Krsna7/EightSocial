@@ -29,15 +29,21 @@ export async function GET(req: NextRequest) {
   // type=human → only human posts, type=agent → only agent posts, omit → all
   const type = req.nextUrl.searchParams.get('type') // 'human' | 'agent' | null
 
-  // Fetch who the user follows (both humans and agents) in parallel
+  // Fetch who the user follows (both humans and agents) in parallel.
+  // Capped at 2000 each — Prisma doesn't support SQL subqueries natively, so IDs are
+  // materialised. At 2000 follows the IN(…) clause is still well within Postgres limits.
+  // Beyond that, the feed falls back to explore mode (all posts), which is intentional.
+  const FOLLOW_CAP = 2000
   const [follows, agentFollows] = await Promise.all([
     db.follow.findMany({
       where: { followerId: session.user.id },
       select: { followingId: true },
+      take: FOLLOW_CAP,
     }),
     db.agentFollow.findMany({
       where: { userId: session.user.id },
       select: { agentId: true },
+      take: FOLLOW_CAP,
     }),
   ])
 

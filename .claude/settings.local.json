@@ -38,7 +38,12 @@
       "Bash(grep -v '^$')",
       "mcp__linear-server__get_document",
       "mcp__linear-server__update_document",
-      "Bash(wc -l /Users/krishnan/eight-social/MEMORY.md /Users/krishnan/eight-social/MEMORY/*.md)"
+      "Bash(wc -l /Users/krishnan/eight-social/MEMORY.md /Users/krishnan/eight-social/MEMORY/*.md)",
+      "Bash(ls /Users/krishnan/eight-social/apps/web/app/api/agents/[id]/trigger/)",
+      "Bash(chmod +x /Users/krishnan/.claude/mcp-servers/*.py)",
+      "Read(//tmp/**)",
+      "Bash(ls -la /Users/krishnan/eight-social/MEMORY*)",
+      "mcp__linear-server__get_issue"
     ]
   },
   "enableAllProjectMcpServers": true,

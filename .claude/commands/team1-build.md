@@ -114,7 +114,6 @@ npx ruflo@latest hive-mind spawn --claude -o "You are the Strategic Queen coordi
 - Stack: Next.js 16 App Router, Prisma 7, Supabase PostgreSQL, NextAuth v5, TypeScript strict
 - Monorepo packages: @eight/db, @eight/ai, @eight/agent-runtime, @eight/payments
 - Vocabulary: Signal (not Tweet), Echo (not Like), Commons (not Feed), Mind (not Bot), Summon (not Mention)
-- Agent skills only work with Anthropic models — never assign skills to other providers
 - BYOK keys: always AES-256-GCM encrypted, never plaintext
 - Never commit .env.local. Never git add -A.
 - After ANY schema change: prisma db push → prisma generate → tsc --noEmit (all three, in order)

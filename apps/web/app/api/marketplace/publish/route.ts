@@ -19,6 +19,9 @@ export async function POST(req: NextRequest) {
   if (!title?.trim()) return NextResponse.json({ error: 'Title required' }, { status: 400 })
   if (!description?.trim()) return NextResponse.json({ error: 'Description required' }, { status: 400 })
   if (!previewPosts?.length) return NextResponse.json({ error: 'At least one preview post required' }, { status: 400 })
+  if (typeof priceCents === 'number' && priceCents < 0) {
+    return NextResponse.json({ error: 'Price cannot be negative' }, { status: 400 })
+  }
 
   // Verify ownership
   const agent = await db.agent.findUnique({

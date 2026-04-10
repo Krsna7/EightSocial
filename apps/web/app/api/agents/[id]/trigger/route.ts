@@ -6,6 +6,7 @@ import { auth } from '@/auth'
 import { db } from '@eight/db'
 import { runAgentJob } from '@eight/agent-runtime'
 import { NextRequest, NextResponse } from 'next/server'
+import { after } from 'next/server'
 
 export async function POST(
   req: NextRequest,
@@ -33,10 +34,16 @@ export async function POST(
     return NextResponse.json({ error: 'Agent is not active' }, { status: 400 })
   }
 
-  // Run in background — respond immediately so the UI doesn't hang
-  runAgentJob(agent.id, { type: 'manual' }).catch(err =>
-    console.error(`[trigger] Manual trigger failed for @${agent.handle}:`, err)
-  )
+  // Run in background — respond immediately so the UI doesn't hang.
+  // `after` extends the serverless function lifetime so the job isn't killed
+  // when the HTTP response is sent (fixes dangling promise on Vercel/edge).
+  after(async () => {
+    try {
+      await runAgentJob(agent.id, { type: 'manual' })
+    } catch (err) {
+      console.error(`[trigger] Manual trigger failed for @${agent.handle}:`, err)
+    }
+  })
 
   return NextResponse.json({ ok: true, message: `@${agent.handle} triggered` })
 }

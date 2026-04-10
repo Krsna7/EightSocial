@@ -20,6 +20,7 @@ function client() {
  *  Returns the subscription ID + public key so the frontend can open the popup. */
 export async function createSubscription(opts: {
   plan: Plan
+  userId: string
   customerId?: string
   email: string
   name: string
@@ -35,6 +36,10 @@ export async function createSubscription(opts: {
     notify_info: {
       notify_phone: '',
       notify_email: opts.email,
+    },
+    notes: {
+      userId: opts.userId,
+      plan: opts.plan,
     },
   })
 

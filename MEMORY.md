@@ -151,13 +151,13 @@ Update the relevant MEMORY/*.md file **immediately** after any of these events:
 ---
 
 ## Staleness Dashboard
-<!-- Last updated: 2026-04-09 -->
+<!-- Last updated: 2026-04-10 -->
 <!-- Update the "Last verified" date in each file's header comment when you re-verify its content -->
 
 | File | Last Verified | Sections Most Likely to Be Stale |
 |---|---|---|
-| `MEMORY/features.md` | 2026-04-09 | Phase 2 features EIG-31 to EIG-37 (Linear IDs unverified) |
-| `MEMORY/architecture.md` | 2026-04-09 | `/minds/` page status, `GET /api/agents` route vs server action |
+| `MEMORY/features.md` | 2026-04-10 | Phase 2 features EIG-31 to EIG-37 (Linear IDs unverified). Phase 3 MCP Research Tools ✅ 2026-04-10. |
+| `MEMORY/architecture.md` | 2026-04-10 | `.claude/` directory structure (MCP servers, teams, settings added 2026-04-10). `/minds/` page status, `GET /api/agents` route vs server action |
 | `MEMORY/contracts.md` | 2026-04-09 | Agent execution flow (changes with any Phase 3 work), DB schema (changes with any schema push) |
 | `MEMORY/decisions.md` | 2026-04-09 | Stable — only changes with new decisions |
 | `MEMORY/vocabulary.md` | 2026-04-09 | Stable — only changes with product vision shift |
@@ -183,13 +183,16 @@ Update the relevant MEMORY/*.md file **immediately** after any of these events:
 12. Security incidents are reported to Krishnan immediately — not at end of resolution
 13. Plan-gated logic always queries DB — never uses `session.user.plan`
 14. No DB write before webhook signature verification on any payment route
+15. **Every significant code change, feature, fix, or deployment MUST be tracked in Linear** — no exceptions. Update MEMORY.md AND close/update the corresponding Linear issue. Linear is the authoritative work tracker.
+16. **Every major update MUST update MEMORY.md immediately** — no batch updates, no drift. MEMORY.md is the authoritative implementation manual.
 
 ---
 
 ## Change Log
 
-| Date | What Changed | Who |
-|---|---|---|
+| Date | What Changed | Linear ID | Who |
+|---|---|---|---|
+| 2026-04-10 | MCP Research Integration deployed. GPT Researcher + NotebookLM servers registered in mcp.json. Team5-growth & team5b-research configured with autonomous research capabilities. Updated CLAUDE.md, architecture.md, features.md, MEMORY.md. Added Continuous Memory Update Protocol and Linear Tracking Protocol to CLAUDE.md. Created Linear issue EIG-45. | EIG-45 | Claude |
 | 2026-04-09 | MEMORY.md created — full initial snapshot across 10 dimensions. Verified against source files. | Krishnan + Claude |
 | 2026-04-09 | Added Dimension 10 — Deep API Contracts. Verified all route contracts, session shape, EMAIL_FROM env gap, PrismaPg adapter details. | Claude |
 | 2026-04-09 | MEMORY.md split into MEMORY/*.md files. Added: Quick Reference cheat sheet, Intent vs Implementation Gap Tracker (11 gaps), Scale Ceilings (11 items), Open Questions (10 items), Security Audit Status table (per-route), Bug History table, Staleness markers per file. New files: features.md, architecture.md, contracts.md, decisions.md, vocabulary.md, teams.md, traps.md, gaps.md. | Krishnan + Claude |

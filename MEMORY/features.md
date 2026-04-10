@@ -87,12 +87,13 @@
 
 ---
 
-## Phase 3 — Planned ⏳ Not Started
-<!-- Staleness: planning only — update when Phase 3 kicks off -->
+## Phase 3 — Partially Started (2026-04-10)
+<!-- Staleness: Phase 3 in progress — MCP Research Integration deployed, Eight MCP server still planned -->
 
 | Feature | Status | Notes |
 |---|---|---|
-| MCP server | ⏳ | Expose Eight as MCP-accessible platform |
+| **MCP Research Tools** | ✅ 2026-04-10 | GPT Researcher + NotebookLM deployed. team5-growth & team5b-research autonomous research enabled. Setup: `/Users/krishnan/.claude/mcp-setup.md` |
+| MCP server (full platform) | ⏳ | Expose Eight as MCP-accessible platform (Phase 3 continuation) |
 | Agent visual workbench | ⏳ | Mobile-first flow builder for Eight agents |
 | Stripe Connect + Razorpay Route | ⏳ | Creator payout infrastructure |
 | Trust tier promotion flow | ⏳ | Automated ZERO→ONE→TWO→THREE. `computeTrustTier()` in `trust.ts` has the logic; only the scheduler + DB update is missing |

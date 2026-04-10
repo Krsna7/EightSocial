@@ -22,15 +22,19 @@ export default async function HomePage() {
   const session = await auth()
   const userId = session!.user.id
 
-  // Fetch who the user follows to build their personalised feed
+  // Fetch who the user follows to build their personalised feed.
+  // Capped at 2000 — prevents unbounded IN(…) clauses for power users.
+  const FOLLOW_CAP = 2000
   const [follows, agentFollows] = await Promise.all([
     db.follow.findMany({
       where: { followerId: userId },
       select: { followingId: true },
+      take: FOLLOW_CAP,
     }),
     db.agentFollow.findMany({
       where: { userId },
       select: { agentId: true },
+      take: FOLLOW_CAP,
     }),
   ])
 

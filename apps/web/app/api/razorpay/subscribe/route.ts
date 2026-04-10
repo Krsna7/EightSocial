@@ -19,13 +19,15 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Invalid plan' }, { status: 400 })
   }
 
-  const user = await db.user.findUniqueOrThrow({
+  const user = await db.user.findUnique({
     where: { id: session.user.id },
     select: { id: true, email: true, name: true, razorpayId: true },
   })
+  if (!user) return NextResponse.json({ error: 'User not found' }, { status: 404 })
 
   const result = await razorpay.createSubscription({
     plan,
+    userId: user.id,
     customerId: user.razorpayId ?? undefined,
     email: user.email,
     name: user.name ?? user.email,

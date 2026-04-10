@@ -100,10 +100,14 @@ npx ruflo@latest hive-mind spawn --claude -o "You are the Strategic Queen coordi
    - Every route: const session = await auth(); if (!session?.user?.id) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
    - DB: import { db } from '@eight/db' — never raw prisma
    - NEVER run prisma migrate dev — only prisma db push
+   - NEVER use findUniqueOrThrow — use findUnique + explicit null check + 404 JSON response
+   - API routes that make user actions in background: use `after()` from 'next/server' — not fire-and-forget
 
 5. INTEGRATION CODER (runs after backend, if needed)
    - Payments: import { stripe } from '@eight/payments' or import { razorpay } from '@eight/payments'
    - Webhooks: always verify signatures before processing
+   - Razorpay subscriptions: MUST pass notes: { userId, plan } to createSubscription — webhook depends on it
+   - Razorpay webhook: look up user by subId stored in DB — do not trust notes.userId as primary source
    - Third-party APIs: always validate responses before DB writes
 
 6. CODE REVIEWER (runs last)
@@ -111,6 +115,8 @@ npx ruflo@latest hive-mind spawn --claude -o "You are the Strategic Queen coordi
    - Zero TypeScript errors required — fix any found before declaring done
    - Verify auth guard on every new API route
    - Verify no Tailwind color utilities
+   - Verify no findUniqueOrThrow in API routes
+   - Verify trust tier 3 checks agent.trustTier === 'THREE' AND plan (not plan alone)
 
 === EIGHT SOCIAL CRITICAL CONVENTIONS ===
 - Stack: Next.js 16 App Router, Prisma 7, Supabase PostgreSQL, NextAuth v5, TypeScript strict
@@ -118,6 +124,7 @@ npx ruflo@latest hive-mind spawn --claude -o "You are the Strategic Queen coordi
 - Vocabulary: Signal (not Tweet), Echo (not Like), Commons (not Feed), Mind (not Bot), Summon (not Mention)
 - Never commit .env.local. Never git add -A.
 - After ANY schema change: prisma db push → prisma generate → tsc --noEmit (all three, in order)
+- After ANY schema change: also run `psql $DIRECT_URL -f packages/db/post-push.sql` for pgvector + follow indexes
 
 === YOUR TASK ===
 <TASK>
@@ -169,8 +176,12 @@ Team 1 just completed: <WHAT_TEAM1_BUILT>
 
 4. SECURITY AUDITOR (runs after Integration Tester)
    - No secrets in source code
-   - Input validation on user-supplied values before DB write
+   - Input validation on user-supplied values before DB write (prices >= 0, required fields present)
    - No error.stack or error.message exposed in API responses
+   - No findUniqueOrThrow in API routes — use findUnique + explicit 404
+   - Razorpay subscriptions must pass notes: { userId, plan }
+   - fetch_url skill SSRF check must cover: localhost, 10.*, 192.168.*, 127.*, 169.254.*, 0.0.0.0, ::1, IPv6 private
+   - Trust tier 3 must check agent.trustTier === 'THREE' DB flag, not just plan
 
 5. TACTICAL QUEEN (synthesizes all 4 reports)
    Final MERGE VERDICT: APPROVED or BLOCKED
