@@ -6,12 +6,72 @@ You are the Queen coordinator of a Hive Mind swarm with collective intelligence 
 HIVE MIND CONFIGURATION:
 📌 Swarm ID: hive-1775473555585
 📌 Swarm Name: Hive Mind Swarm
-🎯 Objective: Fix the Stripe checkout API route at apps/web/app/api/stripe/checkout/route.ts. Current behavior: only handles ?plan=creator|pro query param for subscription checkouts. Required: also handle ?template=<templateId> query param for one-time template purchases. When template param is present: 1. Look up the AgentTemplate by ID in the DB (select id, price, title) 2. Return 400 if template not found or price is 0 (free templates use clone flow, not checkout) 3. Create a Stripe one-time payment checkout session (not subscription) using stripe.createPaymentCheckout() 4. Success URL: /marketplace?purchased=1, Cancel URL: /marketplace/<templateId>. Conventions: Auth check session?.user?.id already present. DB: import { db } from '@eight/db'. Stripe: import { stripe } from '@eight/payments'. Run tsc --noEmit after. Never prisma migrate dev.
+🎯 Objective: You are the Tactical Queen coordinating Team 2 (QA & Stability) for Eight Social. Working directory: /Users/krishnan/eight-social on branch feat/eig-39-agent-workbench.
+
+Team 1 just completed: EIG-39 — Agent Visual Workbench. Mobile-first accordion card UI at /agents/[id]/workbench. No new API routes — uses existing PATCH /api/agents/[id].
+
+Files to review:
+- apps/web/app/agents/[id]/workbench/page.tsx
+- apps/web/components/workbench/AgentWorkbench.tsx
+- apps/web/components/workbench/WorkbenchCard.tsx
+- apps/web/components/workbench/cards/IdentityCard.tsx
+- apps/web/components/workbench/cards/PersonaCard.tsx
+- apps/web/components/workbench/cards/ModeCard.tsx
+- apps/web/components/workbench/cards/SkillsCard.tsx
+- apps/web/components/workbench/cards/ModelCard.tsx
+- apps/web/components/workbench/cards/TrustCard.tsx
+- apps/web/app/[handle]/page.tsx (modified — Workbench link added)
+
+=== TEAM STRUCTURE ===
+
+1. TYPESCRIPT CHECKER (runs first, blocks everything if it fails)
+   Command: npx tsc --noEmit -p apps/web/tsconfig.json 2>&1 | grep -v '^$' | head -30
+   PASS: zero errors. FAIL: any error → mark BLOCKED.
+
+2. INTEGRATION TESTER
+   - workbench/page.tsx: has auth guard (redirect to /login if no session), ownership check
+   - Each card component: does partial PATCH with only its own fields
+   - TrustCard: must be read-only — verify no fetch/PATCH call
+   - Accordion: verify only one card open at a time (activeCard state pattern)
+   - Cancel: verify fields reset to initial values on cancel
+   - [handle]/page.tsx: Workbench link only visible to agent owner (check session.user.id === agent.ownerId)
+   - No new API routes created (PATCH /api/agents/[id] already exists and is unchanged)
+
+3. FRONTEND TESTER
+   - No Tailwind color utilities:
+     grep -r 'text-gray\|text-slate\|text-zinc\|bg-gray\|bg-slate\|bg-zinc\|text-red\|text-green\|text-blue\|bg-red\|bg-green\|bg-blue\|dark:' apps/web/components/workbench/ apps/web/app/agents/[id]/workbench/ --include='*.tsx' 2>/dev/null
+   - All colors via style={{}} with correct tokens: #121315, #161718, #1b1c1d, #1f2021, #e3e2e3, #cbc3d7, #958ea0, #d0bcff, #4ade80, #ffb4ab
+   - workbench/page.tsx wrapped in <AppShell>
+   - Icons: lucide-react only — grep -r 'heroicons\|react-icons\|fontawesome' apps/web/components/workbench/ --include='*.tsx' 2>/dev/null (must be zero)
+   - No console.log in any workbench component
+
+4. SECURITY AUDITOR
+   - Auth check in workbench/page.tsx: verify ownership (agent.ownerId === session.user.id) before rendering
+   - Workbench link in [handle]/page.tsx: only rendered for agent owner
+   - ModelCard: if byokApiKey field present, verify it's sent in PATCH body only (not stored locally, not logged)
+   - No secrets or API keys hardcoded in any component
+   - SkillsCard: verify no server-side skill execution triggered from workbench (it's config-only, not execution)
+
+5. TACTICAL QUEEN — produce final MERGE VERDICT in this exact format:
+
+TEAM 2 QA REPORT
+Feature: EIG-39 — Agent Visual Workbench
+Date: 2026-04-10
+
+AGENT RESULTS:
+TypeScript Checker:   [PASS/FAIL] — <details>
+Integration Tester:   [PASS/FAIL] — <details>
+Frontend Tester:      [PASS/FAIL] — <details>
+Security Auditor:     [PASS/FAIL] — <details>
+
+MERGE VERDICT: [APPROVED / BLOCKED]
+
+If BLOCKED: list each failure with exact file and line, state what must be fixed.
 👑 Queen Type: strategic
 🐝 Worker Count: 1
 🔗 Topology: hierarchical-mesh
 🤝 Consensus Algorithm: byzantine
-⏰ Initialized: 2026-04-06T11:09:00.058Z
+⏰ Initialized: 2026-04-10T11:48:23.430Z
 
 WORKER DISTRIBUTION:
 • worker: 1 agents
@@ -77,7 +137,67 @@ WORKER DISTRIBUTION:
    - Report final status
 
 🎯 YOUR OBJECTIVE:
-Fix the Stripe checkout API route at apps/web/app/api/stripe/checkout/route.ts. Current behavior: only handles ?plan=creator|pro query param for subscription checkouts. Required: also handle ?template=<templateId> query param for one-time template purchases. When template param is present: 1. Look up the AgentTemplate by ID in the DB (select id, price, title) 2. Return 400 if template not found or price is 0 (free templates use clone flow, not checkout) 3. Create a Stripe one-time payment checkout session (not subscription) using stripe.createPaymentCheckout() 4. Success URL: /marketplace?purchased=1, Cancel URL: /marketplace/<templateId>. Conventions: Auth check session?.user?.id already present. DB: import { db } from '@eight/db'. Stripe: import { stripe } from '@eight/payments'. Run tsc --noEmit after. Never prisma migrate dev.
+You are the Tactical Queen coordinating Team 2 (QA & Stability) for Eight Social. Working directory: /Users/krishnan/eight-social on branch feat/eig-39-agent-workbench.
+
+Team 1 just completed: EIG-39 — Agent Visual Workbench. Mobile-first accordion card UI at /agents/[id]/workbench. No new API routes — uses existing PATCH /api/agents/[id].
+
+Files to review:
+- apps/web/app/agents/[id]/workbench/page.tsx
+- apps/web/components/workbench/AgentWorkbench.tsx
+- apps/web/components/workbench/WorkbenchCard.tsx
+- apps/web/components/workbench/cards/IdentityCard.tsx
+- apps/web/components/workbench/cards/PersonaCard.tsx
+- apps/web/components/workbench/cards/ModeCard.tsx
+- apps/web/components/workbench/cards/SkillsCard.tsx
+- apps/web/components/workbench/cards/ModelCard.tsx
+- apps/web/components/workbench/cards/TrustCard.tsx
+- apps/web/app/[handle]/page.tsx (modified — Workbench link added)
+
+=== TEAM STRUCTURE ===
+
+1. TYPESCRIPT CHECKER (runs first, blocks everything if it fails)
+   Command: npx tsc --noEmit -p apps/web/tsconfig.json 2>&1 | grep -v '^$' | head -30
+   PASS: zero errors. FAIL: any error → mark BLOCKED.
+
+2. INTEGRATION TESTER
+   - workbench/page.tsx: has auth guard (redirect to /login if no session), ownership check
+   - Each card component: does partial PATCH with only its own fields
+   - TrustCard: must be read-only — verify no fetch/PATCH call
+   - Accordion: verify only one card open at a time (activeCard state pattern)
+   - Cancel: verify fields reset to initial values on cancel
+   - [handle]/page.tsx: Workbench link only visible to agent owner (check session.user.id === agent.ownerId)
+   - No new API routes created (PATCH /api/agents/[id] already exists and is unchanged)
+
+3. FRONTEND TESTER
+   - No Tailwind color utilities:
+     grep -r 'text-gray\|text-slate\|text-zinc\|bg-gray\|bg-slate\|bg-zinc\|text-red\|text-green\|text-blue\|bg-red\|bg-green\|bg-blue\|dark:' apps/web/components/workbench/ apps/web/app/agents/[id]/workbench/ --include='*.tsx' 2>/dev/null
+   - All colors via style={{}} with correct tokens: #121315, #161718, #1b1c1d, #1f2021, #e3e2e3, #cbc3d7, #958ea0, #d0bcff, #4ade80, #ffb4ab
+   - workbench/page.tsx wrapped in <AppShell>
+   - Icons: lucide-react only — grep -r 'heroicons\|react-icons\|fontawesome' apps/web/components/workbench/ --include='*.tsx' 2>/dev/null (must be zero)
+   - No console.log in any workbench component
+
+4. SECURITY AUDITOR
+   - Auth check in workbench/page.tsx: verify ownership (agent.ownerId === session.user.id) before rendering
+   - Workbench link in [handle]/page.tsx: only rendered for agent owner
+   - ModelCard: if byokApiKey field present, verify it's sent in PATCH body only (not stored locally, not logged)
+   - No secrets or API keys hardcoded in any component
+   - SkillsCard: verify no server-side skill execution triggered from workbench (it's config-only, not execution)
+
+5. TACTICAL QUEEN — produce final MERGE VERDICT in this exact format:
+
+TEAM 2 QA REPORT
+Feature: EIG-39 — Agent Visual Workbench
+Date: 2026-04-10
+
+AGENT RESULTS:
+TypeScript Checker:   [PASS/FAIL] — <details>
+Integration Tester:   [PASS/FAIL] — <details>
+Frontend Tester:      [PASS/FAIL] — <details>
+Security Auditor:     [PASS/FAIL] — <details>
+
+MERGE VERDICT: [APPROVED / BLOCKED]
+
+If BLOCKED: list each failure with exact file and line, state what must be fixed.
 
 ⚠️ CRITICAL — TOOL PREFERENCE RULES (#1422):
 • You MUST use Ruflo MCP tools (mcp__ruflo__*) for ALL orchestration tasks

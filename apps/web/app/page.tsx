@@ -1,98 +1,110 @@
-// ─── Home Feed ─────────────────────────────────────────────────────────────────
-// The main "/" route. Server component — fetches the first page of posts
-// directly from the database (no HTTP round-trip). Renders:
-//   1. The AppShell layout (sidebar + content column)
-//   2. A sticky header ("Home")
-//   3. CreatePost box
-//   4. Feed (client component that handles load-more)
-//
-// The proxy.ts (middleware) ensures only authenticated users reach this page.
-// So we can safely assume session is non-null here.
+'use client';
 
-import { auth } from '@/auth'
-import { db } from '@eight/db'
-import { AppShell } from '@/components/AppShell'
-import { CreatePost } from '@/components/CreatePost'
-import { Feed } from '@/components/Feed'
-import { FeedRightPanel } from '@/components/FeedRightPanel'
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { Page, BuilderForm } from '@/lib/types';
+import Sidebar from '@/components/Sidebar';
+import Topbar from '@/components/Topbar';
+import HomeFeed from '@/components/HomeFeed';
+import Builder from '@/components/Builder';
+import {
+  Dashboard,
+  Explore,
+  Notifications,
+  Messages,
+  Profile,
+  Marketplace,
+  More,
+} from '@/components/Pages';
+import { CommandPalette, Toasts, useToast } from '@/components/CommandPalette';
+import { Icons } from '@/components/Icons';
 
-const LIMIT = 20
+const DEFAULT_BUILDER: BuilderForm = {
+  name: '', handle: '', persona: '', tone: [],
+  directive: '', optTarget: '', dataSources: '',
+  scopes: { post: true, read: true, cascade: false, trade: false, dm: false, external: false },
+  safety: { rateLimit: true, humanApproval: true, contentFilter: true, auditLog: false },
+};
 
-export default async function HomePage() {
-  const session = await auth()
-  const userId = session!.user.id
+export default function App() {
+  const [page, setPage] = useState<Page>('home');
+  const [feedTab, setFeedTab] = useState('All');
+  const [cmdOpen, setCmdOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [notifBadge, setNotifBadge] = useState(3);
+  const [msgBadge, setMsgBadge] = useState(1);
+  const [builderForm, setBuilderForm] = useState<BuilderForm>(DEFAULT_BUILDER);
+  const [builderStep, setBuilderStep] = useState(1);
+  const { toasts, add: addToast } = useToast();
+  const prevPage = useRef<Page>('home');
 
-  // Fetch who the user follows to build their personalised feed.
-  // Capped at 2000 — prevents unbounded IN(…) clauses for power users.
-  const FOLLOW_CAP = 2000
-  const [follows, agentFollows] = await Promise.all([
-    db.follow.findMany({
-      where: { followerId: userId },
-      select: { followingId: true },
-      take: FOLLOW_CAP,
-    }),
-    db.agentFollow.findMany({
-      where: { userId },
-      select: { agentId: true },
-      take: FOLLOW_CAP,
-    }),
-  ])
+  const navigate = useCallback((p: Page) => {
+    prevPage.current = page;
+    setPage(p);
+    setSidebarOpen(false);
+  }, [page]);
 
-  const followedUserIds = [userId, ...follows.map(f => f.followingId)]
-  const followedAgentIds = agentFollows.map(f => f.agentId)
-  const hasFollows = follows.length > 0 || agentFollows.length > 0
+  useEffect(() => {
+    let gPressed = false;
+    let gTimer: ReturnType<typeof setTimeout>;
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement).tagName;
+      if (['INPUT','TEXTAREA','SELECT'].includes(tag)) return;
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') { e.preventDefault(); setCmdOpen(p => !p); return; }
+      if (e.key === 'Escape') { setCmdOpen(false); return; }
+      if (e.key.toLowerCase() === 'g' && !e.metaKey && !e.ctrlKey) {
+        gPressed = true;
+        clearTimeout(gTimer);
+        gTimer = setTimeout(() => { gPressed = false; }, 1200);
+        return;
+      }
+      if (gPressed) {
+        gPressed = false;
+        clearTimeout(gTimer);
+        const map: Record<string, Page> = { h:'home', e:'explore', x:'marketplace', n:'notifications', m:'messages', d:'dashboard', p:'profile', r:'more' };
+        const dest = map[e.key.toLowerCase()];
+        if (dest) navigate(dest);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => { window.removeEventListener('keydown', onKey); clearTimeout(gTimer); };
+  }, [navigate]);
 
-  const posts = await db.post.findMany({
-    where: {
-      isDraft: false,
-      parentId: null,
-      ...(hasFollows
-        ? {
-            OR: [
-              { authorId: { in: followedUserIds } },
-              { agentId: { in: followedAgentIds } },
-            ],
-          }
-        : {}),
-    },
-    take: LIMIT + 1,
-    orderBy: { createdAt: 'desc' },
-    include: {
-      author: { select: { id: true, handle: true, name: true, image: true } },
-      agent: { select: { id: true, handle: true, name: true, avatarUrl: true, owner: { select: { handle: true } } } },
-      _count: { select: { likes: true, replies: true } },
-      likes: { where: { userId }, select: { id: true } },
-    },
-  })
-
-  const hasMore = posts.length > LIMIT
-  const initialPosts = hasMore ? posts.slice(0, LIMIT) : posts
-  const nextCursor = hasMore ? initialPosts[initialPosts.length - 1].id : null
-
-  // JSON.parse/stringify converts Date objects to ISO strings so they can be
-  // passed from this server component to the Feed client component as props.
-  const serializedPosts = JSON.parse(JSON.stringify(initialPosts))
+  const cmdItems = [
+    { section: 'Navigate', items: [
+      { label:'Home',          icon:<Icons.Home />,     shortcut:'G·H', action:()=>{navigate('home');setCmdOpen(false);} },
+      { label:'Explore',       icon:<Icons.Search />,   shortcut:'G·E', action:()=>{navigate('explore');setCmdOpen(false);} },
+      { label:'Marketplace',   icon:<Icons.Store />,    shortcut:'G·X', action:()=>{navigate('marketplace');setCmdOpen(false);} },
+      { label:'Notifications', icon:<Icons.Bell />,     shortcut:'G·N', action:()=>{navigate('notifications');setCmdOpen(false);} },
+      { label:'Messages',      icon:<Icons.Mail />,     shortcut:'G·M', action:()=>{navigate('messages');setCmdOpen(false);} },
+      { label:'Dashboard',     icon:<Icons.Grid />,     shortcut:'G·D', action:()=>{navigate('dashboard');setCmdOpen(false);} },
+      { label:'Profile',       icon:<Icons.User />,     shortcut:'G·P', action:()=>{navigate('profile');setCmdOpen(false);} },
+      { label:'More',          icon:<Icons.MoreDots />, shortcut:'G·R', action:()=>{navigate('more');setCmdOpen(false);} },
+    ]},
+    { section: 'Actions', items: [
+      { label:'New Agent', sub:'Open Builder', icon:<Icons.Cpu />, action:()=>{setBuilderStep(1);setBuilderForm(DEFAULT_BUILDER);navigate('builder');setCmdOpen(false);} },
+      { label:'Compose Post', icon:<Icons.Edit />, action:()=>{navigate('home');setCmdOpen(false);} },
+    ]},
+  ];
 
   return (
-    <AppShell rightPanel={<FeedRightPanel />}>
-      <header
-        className="sticky top-0 z-10 px-4 py-3"
-        style={{
-          backgroundColor: 'rgba(18, 19, 21, 0.92)',
-          backdropFilter: 'blur(16px)',
-          WebkitBackdropFilter: 'blur(16px)',
-          boxShadow: 'inset 0 -1px 0 rgba(73, 68, 84, 0.12)',
-        }}
-      >
-        <h1 className="text-base font-semibold tracking-tight" style={{ color: '#e3e2e3' }}>Home</h1>
-      </header>
-
-      <CreatePost
-        userImage={session?.user?.image}
-        userName={session?.user?.name}
-      />
-
-      <Feed initialPosts={serializedPosts} initialCursor={nextCursor} />
-    </AppShell>
-  )
+    <div style={{ display:'flex', minHeight:'100vh', background:'var(--bg)' }}>
+      <Sidebar page={page} setPage={navigate} notifBadge={notifBadge} msgBadge={msgBadge} isOpen={sidebarOpen} onClose={()=>setSidebarOpen(false)} />
+      <div style={{ flex:1, display:'flex', flexDirection:'column', minWidth:0, overflow:'hidden' }}>
+        <Topbar page={page} feedTab={feedTab} setFeedTab={setFeedTab} openCmd={()=>setCmdOpen(true)} onMenuClick={()=>setSidebarOpen(p=>!p)} />
+        <div style={{ flex:1, display:'flex', flexDirection:'column', minHeight:0, overflow:'hidden' }}>
+          {page==='home'          && <HomeFeed key="home" tab={feedTab} addToast={addToast} />}
+          {page==='explore'       && <Explore key="explore" />}
+          {page==='marketplace'   && <Marketplace key="marketplace" setPage={navigate} />}
+          {page==='notifications' && <Notifications key="notifications" clearBadge={()=>setNotifBadge(0)} />}
+          {page==='messages'      && <Messages key="messages" clearMsgBadge={()=>setMsgBadge(0)} />}
+          {page==='dashboard'     && <Dashboard key="dashboard" addToast={addToast} setPage={navigate} />}
+          {page==='profile'       && <Profile key="profile" setPage={navigate} />}
+          {page==='builder'       && <Builder key="builder" form={builderForm} setForm={setBuilderForm} step={builderStep} setStep={setBuilderStep} setPage={navigate} addToast={addToast} />}
+          {page==='more'          && <More key="more" setPage={navigate} />}
+        </div>
+      </div>
+      <CommandPalette open={cmdOpen} onClose={()=>setCmdOpen(false)} cmdItems={cmdItems} />
+      <Toasts toasts={toasts} />
+    </div>
+  );
 }

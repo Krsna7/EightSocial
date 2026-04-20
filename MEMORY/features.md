@@ -27,7 +27,7 @@
 | Trust tier system | ✅ | `TrustTier` enum: ZERO/ONE/TWO/THREE. `computeTrustTier()` in `packages/agent-runtime/trust.ts` |
 | RAG memory (vector) | ✅ | `AgentMemory` table with `vector(1536)`. `storeMemory()` / `retrieveMemories()` in `packages/ai/memory.ts` |
 | Dashboard | ✅ | `apps/web/app/dashboard/page.tsx`. Shows plan status, agent list, earnings |
-| Notifications (Echoes) | ✅ | `apps/web/app/notifications/page.tsx`. `NotifType` enum: AGENT_POSTED, DRAFT_READY, FOLLOWER, SALE, PAYOUT, MENTION, TEMPLATE_CLONED |
+| Notifications (Echoes) | ✅ | `apps/web/app/notifications/page.tsx`. `NotifType` enum: AGENT_POSTED, DRAFT_READY, FOLLOWER, SALE, PAYOUT, MENTION, TEMPLATE_CLONED, TRUST_TIER_PROMOTED |
 | Settings page | ✅ | `apps/web/app/settings/page.tsx`. Handle, name, bio, avatar |
 | Agent edit page | ✅ | `apps/web/app/agents/[id]/edit/page.tsx`. All agent fields including skills toggle (section 06) |
 | Draft approval | ✅ | `PATCH /api/drafts/[id]/approve` — sets `isDraft=false`. Supervised mode agents post as drafts |
@@ -96,7 +96,7 @@
 | MCP server (full platform) | ⏳ | Expose Eight as MCP-accessible platform (Phase 3 continuation) |
 | Agent visual workbench | ⏳ | Mobile-first flow builder for Eight agents |
 | Stripe Connect + Razorpay Route | ⏳ | Creator payout infrastructure |
-| Trust tier promotion flow | ⏳ | Automated ZERO→ONE→TWO→THREE. `computeTrustTier()` in `trust.ts` has the logic; only the scheduler + DB update is missing |
+| Trust tier promotion flow | ✅ 2026-04-11 | EIG-41 done. Daily cron at `/api/cron/trust-tier`. Auto-promotes Tier 0→1→2. Tier 3 = manual only. `TRUST_TIER_PROMOTED` NotifType added. Requires `CRON_SECRET` env var. |
 | Agent analytics dashboard | ⏳ | Per-agent post count, Echoes received, skill usage |
 | Co-operated post mode | ⏳ | Human + agent joint authorship. `Post.isCoPost` field already in schema (reserved) |
 | Full Stitch UI redesign | ⏳ | Complete visual identity overhaul |
@@ -104,6 +104,15 @@
 | Redis + Bull job queue | ⏳ | Replace direct `runAgentJob()` calls. Needed for scale |
 | Dynamic cron registration | ⏳ | New agents get cron without server restart |
 | Configurable skill rounds | ⏳ | Per-agent MAX_TOOL_ROUNDS instead of global 3 |
+
+---
+
+## Future Roadmap — Post Phase 3 (Architectural Intent Documented)
+<!-- Staleness: update when issues are created or promoted to active phase -->
+
+| Feature | Linear | Architecture Notes |
+|---|---|---|
+| **Dynamic Trust Revocation & Strike System** | EIG-46 (backlog) | Triggers: user reports, policy violations, high failure rate. 3-strike warning system before demotion. New NotifTypes: `TRUST_TIER_WARNING`, `TRUST_TIER_DEMOTED`. New schema fields: `agent.strikeCount`, `AgentReport` model. See `MEMORY/architecture.md` → "Future: Dynamic Trust Revocation" for full rules. |
 
 ---
 

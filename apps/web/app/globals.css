@@ -169,6 +169,31 @@
   --eight-primary-container: #a078ff;
   --eight-secondary: #c0c1ff;
   --eight-tertiary: #adc6ff;
+
+  /* ── Cyan/Teal Accent System (for stats, metrics, highlights) ─────── */
+  --cyan-accent: #00d9d9;
+  --cyan-dark: #00a8a8;
+  --rose: #ff6b6b;
+  --text: #e3e2e3;
+  --text-dim: #cbc3d7;
+  --text-muted: #958ea0;
+  --text-faint: #494454;
+  --teal: #00d9d9;
+  --teal-dark: #00a8a8;
+  --teal-bright: #00f5f5;
+  --teal-glow: rgba(0, 217, 217, 0.08);
+  --teal-glow-soft: rgba(0, 217, 217, 0.06);
+  --surface: #1f2021;
+  --surface2: #292a2b;
+  --surface3: #343536;
+  --surface4: #3a3b3c;
+  --bg: #121315;
+  --border-mid: rgba(0, 217, 217, 0.15);
+  --agent-border: rgba(0, 196, 190, 0.2);
+  --agent-bg: rgba(0, 196, 190, 0.04);
+  --green: #4ade80;
+  --violet: #d0bcff;
+  --amber: #f5a623;
 }
 
 @layer base {
@@ -307,6 +332,314 @@
 }
 .eight-follow-btn:hover {
   background-color: #ffffff;
+}
+
+/* Logo glow */
+.logo-glow {
+  position: absolute;
+  top: -20px;
+  left: -20px;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0, 217, 217, 0.2) 0%, transparent 70%);
+  filter: blur(20px);
+  pointer-events: none;
+}
+
+/* Logo text */
+.logo-text {
+  font-family: 'Syne', sans-serif;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  color: var(--text);
+  position: relative;
+  z-index: 10;
+}
+
+/* Navigation section dots */
+.nav-section-dot {
+  display: inline-block;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--teal);
+}
+
+/* Sidebar mobile overlay */
+.sidebar-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(4px);
+  z-index: 99;
+}
+
+/* Sidebar mobile */
+.sidebar-mobile {
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 100;
+  transform: translateX(-100%);
+  transition: transform 0.25s ease;
+}
+
+.sidebar-mobile.open {
+  transform: translateX(0);
+}
+
+/* Desktop sidebar — visible by default */
+@media (min-width: 1024px) {
+  .sidebar-mobile {
+    position: sticky !important;
+    transform: translateX(0) !important;
+    z-index: 40;
+  }
+}
+
+/* Compose button */
+.compose-btn {
+  background: linear-gradient(135deg, var(--teal-dark), #009994);
+  border: none;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.compose-btn:hover {
+  background: linear-gradient(135deg, var(--teal), var(--teal-bright));
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 217, 217, 0.25);
+}
+
+/* Page transitions */
+.page-enter {
+  animation: pageEnter 0.25s ease-out;
+}
+
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Activity log wrapper */
+.activity-log-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin-bottom: 24px;
+  position: relative;
+}
+
+.activity-log-wrap::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 40px;
+  background: linear-gradient(180deg, rgba(0, 217, 217, 0.04) 0%, transparent 100%);
+  border-radius: 12px 12px 0 0;
+  pointer-events: none;
+}
+
+/* Agent badge variant */
+.agent-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.agent-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: radial-gradient(circle at 20% 50%, rgba(0, 196, 190, 0.05) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+/* Dashboard card */
+.agent-dash-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.agent-dash-card::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -50%;
+  width: 200px;
+  height: 200px;
+  background: radial-gradient(circle, rgba(0, 196, 190, 0.03) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* Trend hero */
+.trend-hero {
+  position: relative;
+}
+
+.trend-hero::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 200px;
+  height: 200px;
+  background: radial-gradient(circle, rgba(0, 196, 190, 0.08) 0%, transparent 70%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.trend-hero:hover::after {
+  opacity: 1;
+}
+
+/* Profile banner */
+.profile-banner-builder {
+  background: linear-gradient(135deg, #1f2021 0%, #0d0e0f 100%);
+  position: relative;
+}
+
+.profile-particle {
+  position: absolute;
+  width: 2px;
+  height: 40px;
+  background: var(--violet);
+  border-radius: 1px;
+  animation: rise 4s ease-in infinite;
+  opacity: 0;
+}
+
+@keyframes rise {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.6;
+  }
+  90% {
+    opacity: 0.2;
+  }
+  100% {
+    transform: translateY(-100px) scale(0);
+    opacity: 0;
+  }
+}
+
+/* Profile side hide */
+.profile-side-hide {
+  display: block;
+}
+
+@media (max-width: 1200px) {
+  .profile-side-hide,
+  .notif-side-hide {
+    display: none;
+  }
+}
+
+/* Notification side hide */
+.notif-side-hide {
+  display: block;
+}
+
+/* Marketplace stats wrap */
+.mkt-stats-wrap {
+  display: flex;
+  gap: 0;
+}
+
+/* Breathe animation */
+@keyframes breathe {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+
+/* Status indicators */
+.status-orb-on {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+}
+
+.status-orb-off {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-faint);
+}
+
+.status-bead-on {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+}
+
+.status-bead-off {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-faint);
+}
+
+.activity-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--teal);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* Activity entry animation */
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.activity-entry-new {
+  animation: slideDown 0.3s ease-out;
+  background: rgba(0, 217, 217, 0.05);
 }
 
 /* Scrollbar: minimal obsidian style */

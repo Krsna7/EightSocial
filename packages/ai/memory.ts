@@ -3,13 +3,21 @@ import { db } from '@eight/db';
 
 // OpenAI is used ONLY for embeddings (text → vector).
 // All generation (LLM calls) goes through Anthropic via llm.ts.
-const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+// Lazy-loaded to avoid throwing if OPENAI_API_KEY is not set but embeddings aren't used.
+let openaiInstance: OpenAI | null = null;
+
+function getOpenAI(): OpenAI {
+  if (!openaiInstance) {
+    openaiInstance = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+  }
+  return openaiInstance;
+}
 
 // ─── Embed a piece of text into a 1536-dimensional vector ─────────────────────
 // Uses text-embedding-3-small: $0.020/1M tokens (real-time)
 // For bulk: use OpenAI Batch API at $0.010/1M tokens (Phase 2 optimisation)
 export async function embedText(text: string): Promise<number[]> {
-  const r = await openai.embeddings.create({
+  const r = await getOpenAI().embeddings.create({
     model: 'text-embedding-3-small',
     input: text.slice(0, 8191), // OpenAI hard limit
   });

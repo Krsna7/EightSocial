@@ -1,0 +1,43 @@
+# Build artifacts
+.next/
+dist/
+build/
+out/
+
+# Dependencies
+node_modules/
+
+# Generated / cache
+.turbo/
+.cache/
+*.tsbuildinfo
+prisma/migrations/
+packages/db/generated/
+
+# Large binary / media
+*.docx
+*.pages
+*.jpeg
+*.jpg
+*.png
+*.gif
+*.pdf
+*.zip
+
+# Env / secrets
+.env
+.env.local
+.env*.local
+
+# Graph data
+.code-review-graph/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Claude Code
+MEMORY/
+.claude/
+CLAUDE_HISTORY.md
+*.jsonl

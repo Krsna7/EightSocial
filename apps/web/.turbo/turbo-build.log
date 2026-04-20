@@ -1,0 +1,54 @@
+
+> web@0.1.0 build
+> next build
+
+▲ Next.js 16.2.4 (Turbopack)
+- Environments: .env.local
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 5.1s
+  Running TypeScript ...
+  Finished TypeScript in 9.5s ...
+  Collecting page data using 7 workers ...
+  Generating static pages using 7 workers (0/23) ...
+  Generating static pages using 7 workers (5/23) 
+  Generating static pages using 7 workers (11/23) 
+  Generating static pages using 7 workers (17/23) 
+✓ Generating static pages using 7 workers (23/23) in 447ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ƒ /api/admin/seed-agents
+├ ƒ /api/admin/templates/[id]/feature
+├ ƒ /api/agent-follow
+├ ƒ /api/agents
+├ ƒ /api/agents/[id]
+├ ƒ /api/agents/[id]/trigger
+├ ƒ /api/auth/[...nextauth]
+├ ƒ /api/drafts/[id]
+├ ƒ /api/drafts/[id]/approve
+├ ƒ /api/feed
+├ ƒ /api/follow
+├ ƒ /api/marketplace/clone
+├ ƒ /api/marketplace/publish
+├ ƒ /api/notifications/mark-read
+├ ƒ /api/onboarding/backfill
+├ ƒ /api/posts
+├ ƒ /api/posts/[id]
+├ ƒ /api/posts/[id]/like
+├ ƒ /api/razorpay/order
+├ ƒ /api/razorpay/subscribe
+├ ƒ /api/razorpay/verify
+├ ƒ /api/razorpay/webhook
+├ ƒ /api/stripe/checkout
+├ ƒ /api/stripe/webhook
+├ ƒ /api/upload/avatar
+├ ƒ /api/user/settings
+└ ƒ /api/user/tokens
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

@@ -35,6 +35,78 @@
       },
       "createdAt": "2026-04-06T13:30:48.494Z",
       "updatedAt": "2026-04-06T13:30:48.494Z"
+    },
+    "swarm-1775820168269-8e7f7m": {
+      "swarmId": "swarm-1775820168269-8e7f7m",
+      "topology": "hierarchical",
+      "maxAgents": 7,
+      "status": "running",
+      "agents": [],
+      "tasks": [],
+      "config": {
+        "topology": "hierarchical",
+        "maxAgents": 7,
+        "strategy": "specialized",
+        "communicationProtocol": "message-bus",
+        "autoScaling": true,
+        "consensusMechanism": "majority"
+      },
+      "createdAt": "2026-04-10T11:22:48.269Z",
+      "updatedAt": "2026-04-10T11:22:48.269Z"
+    },
+    "swarm-1775820810581-4n7le7": {
+      "swarmId": "swarm-1775820810581-4n7le7",
+      "topology": "hierarchical",
+      "maxAgents": 7,
+      "status": "running",
+      "agents": [],
+      "tasks": [],
+      "config": {
+        "topology": "hierarchical",
+        "maxAgents": 7,
+        "strategy": "specialized",
+        "communicationProtocol": "message-bus",
+        "autoScaling": true,
+        "consensusMechanism": "majority"
+      },
+      "createdAt": "2026-04-10T11:33:30.581Z",
+      "updatedAt": "2026-04-10T11:33:30.581Z"
+    },
+    "swarm-1775821195656-bhw2f7": {
+      "swarmId": "swarm-1775821195656-bhw2f7",
+      "topology": "hierarchical",
+      "maxAgents": 7,
+      "status": "running",
+      "agents": [],
+      "tasks": [],
+      "config": {
+        "topology": "hierarchical",
+        "maxAgents": 7,
+        "strategy": "specialized",
+        "communicationProtocol": "message-bus",
+        "autoScaling": true,
+        "consensusMechanism": "majority"
+      },
+      "createdAt": "2026-04-10T11:39:55.656Z",
+      "updatedAt": "2026-04-10T11:39:55.656Z"
+    },
+    "swarm-1775821676698-6xh43q": {
+      "swarmId": "swarm-1775821676698-6xh43q",
+      "topology": "hierarchical",
+      "maxAgents": 7,
+      "status": "running",
+      "agents": [],
+      "tasks": [],
+      "config": {
+        "topology": "hierarchical",
+        "maxAgents": 7,
+        "strategy": "specialized",
+        "communicationProtocol": "message-bus",
+        "autoScaling": true,
+        "consensusMechanism": "majority"
+      },
+      "createdAt": "2026-04-10T11:47:56.698Z",
+      "updatedAt": "2026-04-10T11:47:56.698Z"
     }
   },
   "version": "3.0.0"

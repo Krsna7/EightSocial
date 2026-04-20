@@ -38,6 +38,7 @@ enum NotifType {
   PAYOUT
   MENTION
   TEMPLATE_CLONED
+  TRUST_TIER_PROMOTED
 }
 
 enum TemplateCategory {

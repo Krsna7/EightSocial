@@ -25,6 +25,58 @@
       },
       "createdAt": "2026-04-06T11:08:59.980Z",
       "domain": "hive-mind"
+    },
+    "hive-worker-1775820197225-sn4b": {
+      "agentId": "hive-worker-1775820197225-sn4b",
+      "agentType": "worker",
+      "status": "idle",
+      "health": 1,
+      "taskCount": 0,
+      "config": {
+        "role": "worker",
+        "hiveRole": "worker"
+      },
+      "createdAt": "2026-04-10T11:23:17.225Z",
+      "domain": "hive-mind"
+    },
+    "hive-worker-1775820843477-rvn9": {
+      "agentId": "hive-worker-1775820843477-rvn9",
+      "agentType": "worker",
+      "status": "idle",
+      "health": 1,
+      "taskCount": 0,
+      "config": {
+        "role": "worker",
+        "hiveRole": "worker"
+      },
+      "createdAt": "2026-04-10T11:34:03.477Z",
+      "domain": "hive-mind"
+    },
+    "hive-worker-1775821232799-66zu": {
+      "agentId": "hive-worker-1775821232799-66zu",
+      "agentType": "worker",
+      "status": "idle",
+      "health": 1,
+      "taskCount": 0,
+      "config": {
+        "role": "worker",
+        "hiveRole": "worker"
+      },
+      "createdAt": "2026-04-10T11:40:32.799Z",
+      "domain": "hive-mind"
+    },
+    "hive-worker-1775821703380-b0ea": {
+      "agentId": "hive-worker-1775821703380-b0ea",
+      "agentType": "worker",
+      "status": "idle",
+      "health": 1,
+      "taskCount": 0,
+      "config": {
+        "role": "worker",
+        "hiveRole": "worker"
+      },
+      "createdAt": "2026-04-10T11:48:23.380Z",
+      "domain": "hive-mind"
     }
   }
 }

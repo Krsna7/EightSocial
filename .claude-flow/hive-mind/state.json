@@ -3,7 +3,11 @@
   "topology": "hierarchical-mesh",
   "workers": [
     "hive-worker-1775473570778-zqlg",
-    "hive-worker-1775473739980-z93r"
+    "hive-worker-1775473739980-z93r",
+    "hive-worker-1775820197225-sn4b",
+    "hive-worker-1775820843477-rvn9",
+    "hive-worker-1775821232799-66zu",
+    "hive-worker-1775821703380-b0ea"
   ],
   "consensus": {
     "pending": [],
@@ -11,7 +15,7 @@
   },
   "sharedMemory": {},
   "createdAt": "2026-04-06T11:05:55.585Z",
-  "updatedAt": "2026-04-06T11:08:59.981Z",
+  "updatedAt": "2026-04-10T11:48:23.381Z",
   "queen": {
     "agentId": "queen-1775473555585",
     "electedAt": "2026-04-06T11:05:55.585Z",
