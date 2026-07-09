@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { Icons } from './Icons';
+import { Icons } from '../ui/Icons';
 
 interface CmdItem {
   label: string;

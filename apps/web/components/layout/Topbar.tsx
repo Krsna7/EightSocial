@@ -1,7 +1,7 @@
 'use client';
 
 import { Page } from '@/lib/types';
-import { Icons } from './Icons';
+import { Icons } from '../ui/Icons';
 
 interface TopbarProps {
   page: Page;

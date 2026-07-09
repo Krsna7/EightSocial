@@ -2,21 +2,19 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Page, BuilderForm } from '@/lib/types';
-import Sidebar from '@/components/Sidebar';
-import Topbar from '@/components/Topbar';
-import HomeFeed from '@/components/HomeFeed';
-import Builder from '@/components/Builder';
-import {
-  Dashboard,
-  Explore,
-  Notifications,
-  Messages,
-  Profile,
-  Marketplace,
-  More,
-} from '@/components/Pages';
-import { CommandPalette, Toasts, useToast } from '@/components/CommandPalette';
-import { Icons } from '@/components/Icons';
+import Sidebar from '@/components/layout/Sidebar';
+import Topbar from '@/components/layout/Topbar';
+import HomeFeed from '@/components/features/HomeFeed';
+import Builder from '@/components/features/Builder';
+import { Dashboard } from '@/components/pages/Dashboard';
+import { Explore } from '@/components/pages/Explore';
+import { Notifications } from '@/components/pages/Notifications';
+import { Messages } from '@/components/pages/Messages';
+import { Profile } from '@/components/pages/Profile';
+import { Marketplace } from '@/components/pages/Marketplace';
+import { More } from '@/components/pages/More';
+import { CommandPalette, Toasts, useToast } from '@/components/features/CommandPalette';
+import { Icons } from '@/components/ui/Icons';
 
 const DEFAULT_BUILDER: BuilderForm = {
   name: '', handle: '', persona: '', tone: [],

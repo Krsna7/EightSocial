@@ -2,8 +2,8 @@
 
 import { useState } from 'react';
 import { Post } from '@/lib/types';
-import { Av, Chip, PostImg, CascadeViz } from './Primitives';
-import { Icons } from './Icons';
+import { Av, Chip, PostImg, CascadeViz } from '../ui/Primitives';
+import { Icons } from '../ui/Icons';
 
 const MAX_CHARS = 280;
 

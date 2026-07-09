@@ -1,8 +1,8 @@
 'use client';
 
 import { Page } from '@/lib/types';
-import { Icons } from './Icons';
-import { Av } from './Primitives';
+import { Icons } from '../ui/Icons';
+import { Av } from '../ui/Primitives';
 
 interface SidebarProps {
   page: Page;
