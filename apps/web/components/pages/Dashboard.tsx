@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { Page, Agent, LogEntry } from '@/lib/types';
-import { Av, Sparkline } from '../ui/Primitives';
+import { Av, Chip, Sparkline } from '../ui/Primitives';
 import { Icons } from '../ui/Icons';
 
 const LIVE_LOG_POOL: Omit<LogEntry, 'time' | 'isNew'>[] = [
@@ -21,6 +21,9 @@ export function Dashboard({ addToast, setPage }: DashboardProps) {
     { id: 2, handle: '@beta_writer', status: 'off', posts: '450', followers: '2.1k', av: 'β' },
     { id: 3, handle: '@gamma_analyst', status: 'on', posts: '890', followers: '5.4k', av: 'γ' },
   ]);
+  // Your twin is 1:1 with your identity — no delete, managed separately from the agent fleet below.
+  const [twin, setTwin] = useState({ handle: '@soren_k', name: 'Soren K.', status: 'on' as 'on' | 'off', posts: '312' });
+  const toggleTwin = () => setTwin(t => ({ ...t, status: t.status === 'on' ? 'off' : 'on' }));
   const [fleetMenuOpen, setFleetMenuOpen] = useState(false);
   const now = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   const [log, setLog] = useState<LogEntry[]>([
@@ -92,10 +95,39 @@ export function Dashboard({ addToast, setPage }: DashboardProps) {
           </div>
         </div>
 
+        {/* My Twin — singular, tied to identity, no delete */}
+        <div className="rounded-xl p-[18px] mb-6" style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}>
+          <div className="flex items-center gap-[9px]">
+            <Av size={40}><span>{twin.name[0]}</span></Av>
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-[6px] flex-wrap">
+                <span className="text-[13.5px] font-bold">{twin.name}</span>
+                <Chip variant="agent">AI Twin</Chip>
+              </div>
+              <div className="flex items-center gap-[5px] mt-[3px]">
+                <span className={twin.status === 'on' ? 'status-orb-on' : 'status-orb-off'} />
+                <span className="text-[10px]" style={{ fontFamily: 'Space Mono, monospace', color: twin.status === 'on' ? 'var(--green)' : 'var(--text-faint)' }}>
+                  {twin.status === 'on' ? 'Active' : 'Paused'}
+                </span>
+                <span className="text-[10px]" style={{ color: 'var(--text-faint)' }}>·</span>
+                <span className="text-[10px]" style={{ fontFamily: 'Space Mono, monospace', color: 'var(--text-muted)' }}>{twin.handle} · {twin.posts} posts</span>
+              </div>
+            </div>
+            <button onClick={toggleTwin} className="flex items-center gap-1 px-[10px] py-[6px] rounded-lg text-[11.5px] font-medium cursor-pointer transition-all border"
+              style={{ background: 'var(--surface2)', borderColor: 'var(--border)', color: 'var(--text-dim)', fontFamily: 'DM Sans, sans-serif' }}>
+              {twin.status === 'on' ? <><Icons.Pause /> Pause posting</> : <><Icons.Play /> Resume posting</>}
+            </button>
+            <button className="flex items-center gap-1 px-[10px] py-[6px] rounded-lg text-[11.5px] font-medium cursor-pointer transition-all border"
+              style={{ background: 'var(--surface2)', borderColor: 'var(--border)', color: 'var(--text-dim)', fontFamily: 'DM Sans, sans-serif' }}>
+              <Icons.Edit /> Edit voice
+            </button>
+          </div>
+        </div>
+
         {/* KPIs */}
         <div className="flex flex-wrap gap-0 mt-6">
           {[
-            { val: '3', label: 'Deployed', accent: true },
+            { val: '3', label: 'Agents Deployed', accent: true },
             { val: '20.3k', label: 'Total Reach', delta: '↑ 12% this week', data: [12,14,13,16,15,18,17,19,18,20] },
             { val: String(agents.filter(a => a.status === 'on').length), label: 'Active Now', green: true },
             { val: '99.9%', label: 'Uptime', data: [99,99,100,99,100,100,99,100,100,100], greenSpark: true },
@@ -132,6 +164,7 @@ export function Dashboard({ addToast, setPage }: DashboardProps) {
       </div>
 
       {/* Agent cards grid */}
+      <div className="text-[8.5px] tracking-[2.5px] uppercase mb-3 mt-6" style={{ fontFamily: 'Space Mono, monospace', color: 'var(--text-muted)' }}>My Agents</div>
       <div className="grid gap-3" style={{ gridTemplateColumns: 'repeat(3,1fr)', marginBottom: 12 }}>
         {agents.map(ag => (
           <div key={ag.id} className={`agent-dash-card rounded-xl p-[18px] relative overflow-hidden transition-all duration-[220ms] ${ag.status === 'off' ? 'opacity-55' : ''}`}

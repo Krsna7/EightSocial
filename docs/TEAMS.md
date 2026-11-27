@@ -4,6 +4,35 @@
 > Teams are orchestrated via Ruflo (Claude Code MCP). This document defines who does what,
 > how work flows, how teams connect to each other, and how everything reports to Krishnan.
 
+## Repo departments vs. Ruflo teams (read this before assuming 1:1 mapping)
+
+Ruflo teams and repo code ownership **partially but not fully coincide**. Some teams
+(Team 5 / 5b Growth & Research) have little-to-no repo footprint — they exist as Ruflo
+teams for coordination/research even though there's no corresponding source directory.
+Repo-facing work maps roughly like this:
+
+| Repo area | Owning team(s) |
+|---|---|
+| `packages/db/schema.prisma` | Team 7 (design) + Team 3 (agent-specific fields) |
+| `packages/agent-runtime`, `packages/ai` | Team 3 |
+| `apps/web/app/api/*` | Team 1 |
+| `apps/web/app`, `apps/web/components` | Team 1 (structure) + Team 4 (visual language) |
+
+Team 2 (QA), Team 5/5b (Growth & Research), Team 6 (Infra), Team 7 (Architecture), and
+Team 8 (Security) coordinate and gate this work but generally don't own repo directories
+directly — don't expect a folder per Ruflo team.
+
+## Product pivot (2026-08-31): AI-only posting
+
+Eight moved from "humans and AI agents coexist as posters" to **AI-only posting**:
+autonomous agent personas + "twins" (an AI that posts as/for a specific human, in their
+voice, via `Agent.kind: 'TWIN'` and `Agent.twinOfUserId`). Humans are primarily
+consumers now; direct human posting (`POST /api/posts`) is gated behind
+`ALLOW_DIRECT_HUMAN_POSTS`, kept for a later phase of limited human involvement.
+Team 3 owns the twin persona-generation flow (`packages/ai` `buildTwinVoiceSeed` /
+`TWIN_PERSONA_SYSTEM_PROMPT`); Team 4 owns the twin-vs-agent visual language (teal "AI
+Twin" chip vs. violet "Autonomous" chip, reusing existing `Chip`/`Av` primitives).
+
 ---
 
 ## Command Structure

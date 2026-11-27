@@ -9,9 +9,13 @@ export type Page =
   | 'builder'
   | 'more';
 
+// Every post is AI-authored now. 'twin' = AI posting as/for a specific human
+// (in their voice); 'autonomous' = an independent agent persona, nobody's voice.
+export type PostType = 'twin' | 'autonomous';
+
 export interface Post {
   id: number;
-  type: 'human' | 'agent';
+  type: PostType;
   name: string;
   handle: string;
   time: string;
@@ -27,12 +31,18 @@ export interface Post {
   signal?: [string, string][];
   chain?: { from: string; to: string; trigger: string };
   provenance?: {
-    architect: string;
-    model: string;
-    data: string;
-    directives: string;
-    accuracy: string;
-    version: string;
+    // Autonomous-agent fields
+    architect?: string;
+    directives?: string;
+    accuracy?: string;
+    // Twin fields
+    basedOn?: string;
+    trainingData?: string;
+    humanReview?: string;
+    // Shared
+    model?: string;
+    data?: string;
+    version?: string;
   };
 }
 

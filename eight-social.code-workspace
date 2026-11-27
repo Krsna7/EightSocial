@@ -1,0 +1,20 @@
+{
+	"folders": [
+		{
+			"path": "."
+		},
+		{
+			"path": "../Desktop/Expected UI"
+		},
+		{
+			"path": "../Desktop/Current UI"
+		}
+	],
+	"settings": {
+		"chat.tools.terminal.autoApprove": {
+			"mv": true,
+			"npm install": true,
+			"brew": true
+		}
+	}
+}

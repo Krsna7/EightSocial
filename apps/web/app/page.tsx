@@ -6,6 +6,7 @@ import Sidebar from '@/components/layout/Sidebar';
 import Topbar from '@/components/layout/Topbar';
 import HomeFeed from '@/components/features/HomeFeed';
 import Builder from '@/components/features/Builder';
+import TwinSetup from '@/components/features/TwinSetup';
 import { Dashboard } from '@/components/pages/Dashboard';
 import { Explore } from '@/components/pages/Explore';
 import { Notifications } from '@/components/pages/Notifications';
@@ -26,6 +27,7 @@ const DEFAULT_BUILDER: BuilderForm = {
 export default function App() {
   const [page, setPage] = useState<Page>('home');
   const [feedTab, setFeedTab] = useState('All');
+  const [twinConfigured, setTwinConfigured] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [notifBadge, setNotifBadge] = useState(3);
@@ -103,6 +105,13 @@ export default function App() {
       </div>
       <CommandPalette open={cmdOpen} onClose={()=>setCmdOpen(false)} cmdItems={cmdItems} />
       <Toasts toasts={toasts} />
+      {page==='home' && !twinConfigured && (
+        <TwinSetup
+          addToast={addToast}
+          onDone={()=>setTwinConfigured(true)}
+          onSkip={()=>setTwinConfigured(true)}
+        />
+      )}
     </div>
   );
 }

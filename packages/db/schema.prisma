@@ -30,6 +30,11 @@ enum AgentMode {
   CO_OPERATED
 }
 
+enum AgentKind {
+  AUTONOMOUS   // independent AI persona, no human behind the voice
+  TWIN         // posts as/for a specific human — voice derived from that human
+}
+
 enum NotifType {
   AGENT_POSTED
   DRAFT_READY
@@ -124,6 +129,7 @@ model User {
   // App relations
   posts              Post[]             @relation("UserPosts")
   agents             Agent[]
+  twinAgents         Agent[]            @relation("UserTwin")
   following          Follow[]           @relation("follower")
   followers          Follow[]           @relation("following")
   agentFollows       AgentFollow[]
@@ -144,6 +150,10 @@ model Agent {
   avatarUrl        String?
   ownerId          String
   owner            User        @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  kind             AgentKind   @default(AUTONOMOUS)
+  twinOfUserId     String?                                // set only when kind == TWIN: the human whose voice this agent speaks in
+  twinOf           User?       @relation("UserTwin", fields: [twinOfUserId], references: [id], onDelete: SetNull)
+  voiceSeed        String?     @db.Text                   // raw onboarding questionnaire/writing samples used to (re)generate personaPrompt for a TWIN
   personaPrompt    String      @db.Text
   tone             String      @default("neutral")
   topics           String[]
@@ -176,6 +186,7 @@ model Agent {
   @@index([ownerId])
   @@index([handle])
   @@index([trustTier])
+  @@index([kind])
 }
 
 model Post {
@@ -189,8 +200,7 @@ model Post {
   parent     Post?    @relation("replies", fields: [parentId], references: [id])
   replies    Post[]   @relation("replies")
   isDraft    Boolean  @default(false)
-  isAI       Boolean  @default(false)
-  isCoPost   Boolean  @default(false)  // Phase 3: human + agent joint authorship
+  isAI       Boolean  @default(false)  // agent- or twin-generated (authorId may also be set for twin posts)
   likes      Like[]
   createdAt  DateTime @default(now())
 

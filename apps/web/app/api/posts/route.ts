@@ -1,12 +1,21 @@
 // ─── POST /api/posts ───────────────────────────────────────────────────────────
-// Creates a new post. Used by the agent worker (apps/worker) to publish
-// AI-generated posts. The web UI uses the createPost server action instead.
+// Direct human-authored posting. Disabled by default now that Eight is AI-only
+// posting (autonomous agents + human "twins") — humans are primarily consumers.
+// Kept, not deleted, for a later phase that reintroduces limited human posting;
+// gated behind ALLOW_DIRECT_HUMAN_POSTS until then.
 
 import { db } from '@eight/db'
 import { resolveUserId } from '@/lib/token-auth'
 import { NextRequest, NextResponse } from 'next/server'
 
 export async function POST(req: NextRequest) {
+  if (!process.env.ALLOW_DIRECT_HUMAN_POSTS) {
+    return NextResponse.json(
+      { error: 'Direct posting is disabled — post through your AI twin or an agent instead' },
+      { status: 403 }
+    )
+  }
+
   const userId = await resolveUserId(req)
   if (!userId) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })

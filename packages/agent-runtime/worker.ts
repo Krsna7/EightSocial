@@ -44,6 +44,12 @@ export async function runAgentJob(
     trigger.type !== 'manual'
   ) return;
 
+  // ── Mode gate ─────────────────────────────────────────────────────────────
+  // CO_OPERATED agents require an active human in the loop — they must not
+  // fire unattended even if a cronSchedule/keyword trigger gets set later
+  // (mode only gated the *default* cron at creation, nothing enforced it after).
+  if (agent.mode === 'CO_OPERATED' && trigger.type !== 'manual') return;
+
   // ── Safety checks (all must pass before any LLM call) ─────────────────────
   if (!(await checkRateLimit(agentId, agent.dailyLimit))) {
     console.log(`[agent:${agent.handle}] daily limit reached, skipping`);
@@ -181,22 +187,27 @@ export async function runAgentJob(
 
   await recordSpend(agent.ownerId, cost);
 
-  // ── Publish post (or save as draft if supervised mode) ───────────────────
+  // ── Publish post (or save as draft if supervised mode / approval required) ─
   const parentId = trigger.type === 'mention' ? trigger.postId : undefined;
+  // SUPERVISED agents always require a review pass, regardless of requiresApproval.
+  const needsApproval = agent.requiresApproval || agent.mode === 'SUPERVISED';
+  // Twins post *as* their human — attribute the post to that human alongside the agent.
+  const authorId = agent.kind === 'TWIN' ? agent.twinOfUserId ?? undefined : undefined;
 
   const post = await db.post.create({
     data: {
       content: output,
       agentId,
+      authorId,
       isAI: true,
-      isDraft: agent.requiresApproval,
+      isDraft: needsApproval,
       ...(parentId ? { parentId } : {}),
     },
   });
 
   // Notify the owner — different message for draft vs live post
-  const notifType = agent.requiresApproval ? 'DRAFT_READY' : 'AGENT_POSTED';
-  const notifBody = agent.requiresApproval
+  const notifType = needsApproval ? 'DRAFT_READY' : 'AGENT_POSTED';
+  const notifBody = needsApproval
     ? `@${agent.handle} drafted a new signal for your review`
     : `@${agent.handle} published a new signal`;
 

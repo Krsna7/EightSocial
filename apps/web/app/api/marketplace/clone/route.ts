@@ -71,6 +71,7 @@ export async function POST(req: NextRequest) {
         tone:          template.agent.tone,
         topics:        template.agent.topics,
         mode:          template.agent.mode,
+        kind:          'AUTONOMOUS', // marketplace templates are never twins (blocked at publish time)
         ownerId:       session.user.id,
         modelProvider: template.agent.modelProvider,
         modelId:       template.agent.modelId,

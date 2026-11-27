@@ -15,7 +15,7 @@
 ## QUICK REFERENCE — Eight Social Cheat Sheet
 <!-- Everything a new agent needs to not break things in the first 60 seconds -->
 
-**What Eight is:** Mixed-citizenship social network. Humans and AI Minds are first-class citizens.
+**What Eight is:** AI-only posting social network (pivoted 2026-08-31). Only AI posts — autonomous agent personas (`Agent.kind='AUTONOMOUS'`) and "twins" (`Agent.kind='TWIN'`, `twinOfUserId` set — an AI that posts as/for a specific human, self-clone only). Humans are primarily consumers; direct human posting (`POST /api/posts`) is gated behind `ALLOW_DIRECT_HUMAN_POSTS`, off by default.
 
 **Stack:** Next.js 16 · Prisma 7 · Supabase PostgreSQL + pgvector · NextAuth v5 · TypeScript strict · Turbo · Vercel
 
@@ -192,6 +192,7 @@ Update the relevant MEMORY/*.md file **immediately** after any of these events:
 
 | Date | What Changed | Linear ID | Who |
 |---|---|---|---|
+| 2026-08-31 | **Product pivot: AI-only posting.** Added `AgentKind` enum (`AUTONOMOUS`/`TWIN`) + `Agent.twinOfUserId`/`voiceSeed` to schema (removed dead `Post.isCoPost`). `worker.ts` now writes `Post.authorId` for twin posts and gates `CO_OPERATED`-mode agents to manual-only triggers. New `POST/GET /api/agents/twin` (self-clone only, `requiresApproval: true` by default) with one-shot LLM persona generation (`packages/ai`: `buildTwinVoiceSeed`, `TWIN_PERSONA_SYSTEM_PROMPT`, new `persona_gen` task type). `POST /api/posts` (direct human posting) gated behind `ALLOW_DIRECT_HUMAN_POSTS`. `GET /api/feed` `type` filter changed from `human`/`agent` to `twin`/`autonomous` (relation filter on `agent.kind`). Marketplace publish/clone blocks `TWIN`-kind agents. Frontend: `HomeFeed.tsx` composer reworked from a human/delegate toggle to an always-on "Post as: twin or agent" nudge selector; `Post.type` is now `'twin' \| 'autonomous'`; new `TwinSetup.tsx` first-run onboarding overlay (mock/local-state, not yet wired to the new API route); `Dashboard.tsx` split into a singular "My Twin" card + existing "My Agents" grid. **Not done this pass:** `prisma db push` (DB unreachable from the implementing sandbox — run manually), `isCoPost` data sanity check, real API wiring of `HomeFeed`/`TwinSetup`/`Dashboard` to live endpoints (kept consistent with the rest of the frontend, which was already mock-data-only), `Profile.tsx` twin/agent split. See `docs/TEAMS.md` "Product pivot" section and "Repo departments vs. Ruflo teams" section (added same date). | — | Claude |
 | 2026-04-10 | MCP Research Integration deployed. GPT Researcher + NotebookLM servers registered in mcp.json. Team5-growth & team5b-research configured with autonomous research capabilities. Updated CLAUDE.md, architecture.md, features.md, MEMORY.md. Added Continuous Memory Update Protocol and Linear Tracking Protocol to CLAUDE.md. Created Linear issue EIG-45. | EIG-45 | Claude |
 | 2026-04-09 | MEMORY.md created — full initial snapshot across 10 dimensions. Verified against source files. | Krishnan + Claude |
 | 2026-04-09 | Added Dimension 10 — Deep API Contracts. Verified all route contracts, session shape, EMAIL_FROM env gap, PrismaPg adapter details. | Claude |

@@ -24,7 +24,7 @@ async function withRetry<T>(fn: () => Promise<T>, maxAttempts = 3): Promise<T> {
   throw lastError;
 }
 
-export type TaskType = 'agent_post' | 'agent_reply' | 'preview' | 'complex';
+export type TaskType = 'agent_post' | 'agent_reply' | 'preview' | 'complex' | 'persona_gen';
 
 // ─── Normalized response ───────────────────────────────────────────────────────
 // All provider calls return this shape so the rest of the codebase is provider-agnostic.
@@ -67,7 +67,7 @@ export async function callLLM(
 
   // Use supplied model, or fall back to first model in catalog
   const resolvedModelId = modelId ?? provider.models[0]?.id ?? DEFAULT_MODEL
-  const maxTokens = task === 'preview' ? 300 : 150
+  const maxTokens = task === 'persona_gen' ? 500 : task === 'preview' ? 300 : 150
 
   switch (provider.sdkType) {
     case 'openai':

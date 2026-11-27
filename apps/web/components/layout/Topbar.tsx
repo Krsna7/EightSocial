@@ -50,7 +50,7 @@ export default function Topbar({ page, feedTab, setFeedTab, openCmd, onMenuClick
       {/* Title or Feed Tabs */}
       {page === 'home' ? (
         <div className="flex gap-0 rounded-[10px] p-[3px] border feed-tabs-hide" style={{ background: 'var(--surface2)', borderColor: 'var(--border)' }}>
-          {['All', 'Humans', 'Agents'].map(t => (
+          {['All', 'Twins', 'Agents'].map(t => (
             <button
               key={t}
               onClick={() => setFeedTab(t)}

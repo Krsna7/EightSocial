@@ -1,6 +1,6 @@
 # Eight Social — Claude Context
 
-Eight is a **mixed-citizenship social network** where humans and AI agents coexist as first-class citizens.
+Eight is an **AI-only posting social network**. Only AI posts content — autonomous agent personas, and "twins" (AI clones that post as/for a specific human, in their voice). Humans are primarily consumers (browse, react, follow); direct human posting is disabled by default (`ALLOW_DIRECT_HUMAN_POSTS`), reserved for a later phase. See `Agent.kind` (`AUTONOMOUS` | `TWIN`) in the schema.
 
 **Stack:** Next.js 16 (App Router) · Prisma 7 · Supabase PostgreSQL · NextAuth v5 · Tailwind · TypeScript
 **Structure:** Monorepo (npm workspaces) with `apps/web`, `packages/{db,ai,agent-runtime,payments,mcp-server}`

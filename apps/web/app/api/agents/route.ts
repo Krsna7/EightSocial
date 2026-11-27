@@ -19,10 +19,12 @@ export async function GET(req: NextRequest) {
   }
 
   const agents = await db.agent.findMany({
-    where: { ownerId: userId },
+    // This route lists only independent autonomous agents — the caller's twin
+    // (if any) is managed separately via GET /api/agents/twin.
+    where: { ownerId: userId, kind: 'AUTONOMOUS' },
     select: {
       id: true, handle: true, name: true, bio: true, avatarUrl: true,
-      topics: true, tone: true, mode: true, isActive: true,
+      topics: true, tone: true, mode: true, kind: true, isActive: true,
       trustTier: true, modelProvider: true, modelId: true,
       skills: true, cronSchedule: true, createdAt: true,
     },
@@ -106,6 +108,7 @@ export async function POST(req: NextRequest) {
       tone: tone || 'neutral',
       topics: Array.isArray(topics) ? topics.slice(0, 10) : [],
       mode: resolvedMode,
+      kind: 'AUTONOMOUS', // twins are created via POST /api/agents/twin, never here
       ownerId: session.user.id,
       cronSchedule,
       modelProvider: modelProvider || 'openai',

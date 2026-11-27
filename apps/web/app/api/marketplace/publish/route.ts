@@ -26,11 +26,16 @@ export async function POST(req: NextRequest) {
   // Verify ownership
   const agent = await db.agent.findUnique({
     where: { id: agentId },
-    select: { ownerId: true },
+    select: { ownerId: true, kind: true },
   })
   if (!agent) return NextResponse.json({ error: 'Agent not found' }, { status: 404 })
   if (agent.ownerId !== session.user.id) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+  }
+  if (agent.kind === 'TWIN') {
+    // A twin is a specific human's voice — letting others run it as a template
+    // is a separate consent/impersonation problem the marketplace isn't built for.
+    return NextResponse.json({ error: 'Twins cannot be published as marketplace templates' }, { status: 400 })
   }
 
   const template = await db.agentTemplate.upsert({

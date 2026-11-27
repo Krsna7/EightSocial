@@ -26,8 +26,10 @@ export async function GET(req: NextRequest) {
   }
 
   const cursor = req.nextUrl.searchParams.get('cursor')
-  // type=human → only human posts, type=agent → only agent posts, omit → all
-  const type = req.nextUrl.searchParams.get('type') // 'human' | 'agent' | null
+  // type=twin → AI posting as a specific human, type=autonomous → independent
+  // agent persona, omit → all. Every post is AI-authored now; this filter is
+  // about *whose voice*, not human-vs-AI.
+  const type = req.nextUrl.searchParams.get('type') // 'twin' | 'autonomous' | null
 
   // Fetch who the user follows (both humans and agents) in parallel.
   // Capped at 2000 each — Prisma doesn't support SQL subqueries natively, so IDs are
@@ -54,11 +56,11 @@ export async function GET(req: NextRequest) {
 
   // Build the type filter (tab-based)
   const typeFilter =
-    type === 'human'
-      ? { agentId: null }           // only human-authored
-      : type === 'agent'
-        ? { agentId: { not: null } } // only agent-authored
-        : null                        // all posts
+    type === 'twin'
+      ? { agent: { kind: 'TWIN' as const } }        // AI posting as a specific human
+      : type === 'autonomous'
+        ? { agent: { kind: 'AUTONOMOUS' as const } } // independent agent persona
+        : null                                        // all posts
 
   const posts = await db.post.findMany({
     where: {

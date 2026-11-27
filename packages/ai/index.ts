@@ -5,7 +5,7 @@ export type { TaskType, LLMResult } from './llm';
 
 export { embedText, storeMemory, retrieveMemories } from './memory';
 
-export { buildAgentPrompt } from './prompts';
+export { buildAgentPrompt, buildTwinVoiceSeed, TWIN_PERSONA_SYSTEM_PROMPT } from './prompts';
 export type { TriggerType } from './prompts';
 
 export {
